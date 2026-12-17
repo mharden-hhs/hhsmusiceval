@@ -661,8 +661,7 @@ body{background:var(--light);font-family:'Lato',sans-serif;margin:0;padding:0;}
     <hr style="margin:20px 0;"/>
     <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:4px;"><i class="fas fa-code-branch" style="color:#7b1fa2;margin-right:6px;"></i>Migrate Old Assessment Tabs</div>
     <div style="font-size:12px;color:#888;margin-bottom:12px;">
-      Reads existing assessment tabs and splits rows by Teacher column into new per-teacher tabs
-      (e.g. <code>Final Assessment - Harden</code>, <code>Final Assessment - Wade</code>).
+      Reads existing assessment tabs and splits rows by Teacher column into new per-teacher tabs.
       Original tabs are left intact as backup.
     </div>
     <div id="migrateStatus" style="font-size:12px;color:#666;margin-bottom:10px;display:none;background:#f8f9fa;border-radius:6px;padding:8px 12px;"></div>
@@ -1031,15 +1030,20 @@ body{background:var(--light);font-family:'Lato',sans-serif;margin:0;padding:0;}
 
 <!-- ══ SCRIPTS ════════════════════════════════════════════════════ -->
 <script>
+/* ═══════════════════════════════════════════════════
+   Configured for: Hanover Middle School
+   Generated: 2026-04-09
+   District app: HHS Music Department Assessment Portal
+   ═══════════════════════════════════════════════════ */
 /* ═══════════════════════════════════════════════════════
    DEFAULT CONFIG — all editable via admin panel
    ═══════════════════════════════════════════════════════ */
 const DEFAULT_CONFIG = {
   branding:{
-    appName:'Music Department Assessment Portal',
-    appSubtitle:'2025-2026',
-    schoolName:'Hanover High School',
-    icon:'fas fa-music',
+    appName:"Music Department Assessment Portal",
+    appSubtitle:"2025-2026",
+    schoolName:"Hanover Middle School",
+    icon:"fas fa-music",
   },
   // Scale library — each scale has an id, name, and options array
   // options: { label, value (numeric weight), short (button label) }
@@ -1113,9 +1117,9 @@ const DEFAULT_CONFIG = {
       ]
     }
   ],
-  classes:['1A','2A','1B','5B'],
-  teachers:['Wade','Harden'],
-  courses:['Guitar 1','Guitar 2','Piano','Symphonic Band','Vox Chorus','Concert Chorus'],
+  classes:["5","6","7","8"],
+  teachers:["Thornell","Lindsey"],
+  courses:["Band","Chorus"],
   customFields:[],
   metaFields:[
     {id:'studentName',label:'Student',type:'text',placeholder:'Student name...',width:'190px',required:true},
@@ -1124,7 +1128,7 @@ const DEFAULT_CONFIG = {
     {id:'assessDate',label:'Date',type:'date',width:'145px',required:false},
     {id:'teacherName',label:'Teacher',type:'select',placeholder:'',width:'140px',required:false},
   ],
-  driveSettings:{ trackingSheetId:'1h5EXqBDXVtxNkYWooC5oLgZ54LCoauE8Siuryq-QX4w', defaultFolderId:'18AEjSb3ePq5JbGnJbjPFx4Mstt2tgrNQ', configSheetId:'1h5EXqBDXVtxNkYWooC5oLgZ54LCoauE8Siuryq-QX4w', defaultAssessmentName:'', syncInterval:60 },
+  driveSettings:{ trackingSheetId:'1T-c1smVOyfZpvViJq_FeLh1hJsvTnReLLzJT1UAW2dI', defaultFolderId:'18AEjSb3ePq5JbGnJbjPFx4Mstt2tgrNQ', configSheetId:'1T-c1smVOyfZpvViJq_FeLh1hJsvTnReLLzJT1UAW2dI', defaultAssessmentName:'', syncInterval:60 },
   adminPin:'1234',
 };
 
@@ -1312,7 +1316,7 @@ function renderStudentBar(){
     // Course field — dropdown from config.courses list
     if(f.id === 'courseSelect'){
       const opts = (config.courses||[]).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      const input = `<select id="courseSelect" onchange="autoSave()" style="width:${f.width||'170px'}"><option value="">Select course...</option>${opts}</select>`;
+      const input = `<select id="courseSelect" onchange="autoSave();updateSharedSheetBadge();" style="width:${f.width||'170px'}"><option value="">Select course...</option>${opts}</select>`;
       return `<label><i class="fas fa-book-open-reader" style="color:#bbb;margin-right:4px;font-size:11px;"></i>${esc(f.label)}</label>${input}`;
     }
     // Teacher field — dropdown from config.teachers list
@@ -1328,7 +1332,7 @@ function renderStudentBar(){
         ? [...new Set(STUDENT_DB.map(s=>s.cls).filter(Boolean))].sort()
         : config.classes;
       const opts = uniqueClasses.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      const input = `<select id="${f.id}" onchange="autoSave()" style="width:${f.width||'200px'}"><option value="">Select class...</option>${opts}</select>`;
+      const input = `<select id="${f.id}" onchange="autoSave();updateSharedSheetBadge();" style="width:${f.width||'200px'}"><option value="">Select class...</option>${opts}</select>`;
       return `<label><i class="fas fa-users" style="color:#bbb;margin-right:4px;font-size:11px;"></i>${esc(f.label)}</label>${input}`;
     }
     // Remaining field types: date and text
@@ -1826,10 +1830,10 @@ function saveToHistory(){
       saved: Date.now(),
       template: captureTemplateSnapshot(),
     };
-    ls.set(id.replace(SCHOOL_KEY+'_',''),JSON.stringify(data));
+    localStorage.setItem(id,JSON.stringify(data));
     const keys=JSON.parse(ls.get('hist_keys')||'[]');
     keys.unshift(id);
-    if(keys.length>20){ls.remove(keys.pop().replace(SCHOOL_KEY+'_',''));}
+    if(keys.length>20){localStorage.removeItem(keys.pop());}
     ls.set('hist_keys',JSON.stringify(keys));
   }catch(e){}
 }
@@ -1888,7 +1892,7 @@ function openHistory(){
   else{
     list.innerHTML=keys.map(k=>{
       try{
-        const d=JSON.parse(ls.get(k.replace(SCHOOL_KEY+'_',''))); if(!d)return'';
+        const d=JSON.parse(localStorage.getItem(k)); if(!d)return'';
         const student = d.studentName||'Unnamed';
         const cls     = d.classSelect||'';
         const dt      = d.assessDate||new Date(d.saved).toLocaleDateString();
@@ -1910,7 +1914,7 @@ function openHistory(){
 function closeHistory(){document.getElementById('histModal').classList.remove('open');}
 function loadHistory(key){
   try{
-    const d=JSON.parse(ls.get(key.replace(SCHOOL_KEY+'_',''))); if(!d)return;
+    const d=JSON.parse(localStorage.getItem(key)); if(!d)return;
 
     if(d.template && d.template.sections && d.template.sections.length){
       // History entry has a template snapshot — load directly
@@ -2022,7 +2026,7 @@ function _applyHistoryEntry(d){
   toast(`Assessment loaded${tplName}`, 'fas fa-folder-open');
 }
 function deleteHistory(key,btn){
-  ls.remove(key.replace(SCHOOL_KEY+'_',''));
+  localStorage.removeItem(key);
   const keys=JSON.parse(ls.get('hist_keys')||'[]');
   ls.set('hist_keys',JSON.stringify(keys.filter(k=>k!==key)));
   btn.closest('.hist-row').remove();
@@ -2969,159 +2973,6 @@ function populateDriveSettings(){
   const sel=document.getElementById('adminSyncInterval');
   if(sel) sel.value=String(config.driveSettings.syncInterval||60);
 }
-async function migrateOldTabs(){
-  const sharedId = getSharedSheetId();
-  if(!sharedId || !accessToken){
-    toast('Not signed in or no tracking sheet configured','fas fa-triangle-exclamation','#e74c3c');
-    return;
-  }
-
-  const statusEl = document.getElementById('migrateStatus');
-  const log = msg => {
-    if(statusEl){
-      statusEl.style.display='block';
-      statusEl.innerHTML += msg + '<br/>';
-    }
-    console.log('[migrate]', msg);
-  };
-
-  if(statusEl) statusEl.innerHTML = '';
-  log('<i class="fas fa-rotate fa-spin"></i> Fetching sheet tabs…');
-
-  try{
-    // 1. Get all tabs
-    const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}?fields=sheets.properties.title`,{
-      headers:{Authorization:'Bearer '+accessToken}
-    });
-    const meta = await r.json();
-    if(meta.error) throw new Error(meta.error.message);
-
-    const SYSTEM_TABS = new Set(['USERS','Config','CONFIG','_TEMPLATES','Sheet1','Sheet2','Sheet3']);
-    const teachers = (config.teachers||[]);
-
-    // Find tabs that look like old-format (no " - Teacher" suffix)
-    const allTabs = (meta.sheets||[]).map(s=>s.properties.title);
-    const oldTabs = allTabs.filter(t => {
-      if(SYSTEM_TABS.has(t) || t.startsWith('_')) return false;
-      // If it already ends with a known teacher suffix, skip it
-      return !teachers.some(tc => t.endsWith(' - '+tc));
-    });
-
-    if(!oldTabs.length){
-      log('✓ No old-format tabs found — all tabs already use per-teacher format.');
-      return;
-    }
-
-    log(`Found ${oldTabs.length} tab(s) to migrate: ${oldTabs.map(t=>`"${t}"`).join(', ')}`);
-
-    let totalMoved = 0;
-
-    for(const tabName of oldTabs){
-      log(`<br/>Processing tab: <strong>${tabName}</strong>`);
-
-      // 2. Fetch all rows from this tab
-      const tr = await fetch(
-        `https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(tabName)}`,
-        {headers:{Authorization:'Bearer '+accessToken}}
-      );
-      const td = await tr.json();
-      const allRows = td.values || [];
-      if(allRows.length < 2){ log('&nbsp;&nbsp;→ Empty or header-only, skipping.'); continue; }
-
-      const hdr = allRows[0];
-      const dataRows = allRows.slice(1).filter(r => r.some(c=>c));
-      const teacherColIdx = hdr.findIndex(h=>(h||'').toLowerCase()==='teacher');
-
-      if(teacherColIdx < 0){
-        log('&nbsp;&nbsp;→ No Teacher column found, skipping.');
-        continue;
-      }
-
-      // 3. Group rows by teacher
-      const byTeacher = {};
-      dataRows.forEach(row => {
-        const teacher = (row[teacherColIdx]||'').trim() || 'Unknown';
-        if(!byTeacher[teacher]) byTeacher[teacher] = [];
-        byTeacher[teacher].push(row);
-      });
-
-      log(`&nbsp;&nbsp;→ ${dataRows.length} rows across ${Object.keys(byTeacher).length} teacher(s): ${Object.keys(byTeacher).join(', ')}`);
-
-      // 4. Write each teacher's rows to their own tab
-      for(const [teacher, rows] of Object.entries(byTeacher)){
-        const newTabName = `${tabName} - ${teacher}`;
-
-        // Ensure the new tab exists
-        await ensureTab(sharedId, newTabName);
-
-        // Fetch existing header of new tab (may already have rows from previous saves)
-        const existingHr = await fetch(
-          `https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(newTabName+'!1:1')}`,
-          {headers:{Authorization:'Bearer '+accessToken}}
-        );
-        const existingHd = await existingHr.json();
-        const existingHdr = (existingHd.values && existingHd.values[0]) || [];
-
-        // Write header if tab is empty, otherwise use existing header
-        const targetHdr = existingHdr.length ? existingHdr : hdr;
-        if(!existingHdr.length){
-          await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(newTabName+'!A1')}?valueInputOption=USER_ENTERED`,{
-            method:'PUT',
-            headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
-            body: JSON.stringify({range:`${newTabName}!A1`,majorDimension:'ROWS',values:[hdr]})
-          });
-        }
-
-        // Map each row to target header columns by name
-        const mappedRows = rows.map(row => {
-          const mapped = new Array(targetHdr.length).fill('');
-          hdr.forEach((col, i) => {
-            const targetIdx = targetHdr.findIndex(h=>(h||'').toLowerCase()===(col||'').toLowerCase());
-            if(targetIdx >= 0) mapped[targetIdx] = row[i] || '';
-          });
-          return mapped;
-        });
-
-        // Check for existing rows (by email) to avoid duplicates
-        const emailColIdx = targetHdr.findIndex(h=>(h||'').toLowerCase()==='email');
-        const existingDataR = await fetch(
-          `https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(newTabName)}`,
-          {headers:{Authorization:'Bearer '+accessToken}}
-        );
-        const existingData = await existingDataR.json();
-        const existingRows = (existingData.values||[]).slice(1);
-        const existingEmails = new Set(existingRows.map(r=>(r[emailColIdx]||'').toLowerCase()));
-
-        const newRows = mappedRows.filter(r => {
-          const email = (r[emailColIdx]||'').toLowerCase();
-          return !email || !existingEmails.has(email);
-        });
-        const skipped = mappedRows.length - newRows.length;
-
-        if(newRows.length){
-          await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(newTabName+'!A1')}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,{
-            method:'POST',
-            headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
-            body: JSON.stringify({majorDimension:'ROWS',values:newRows})
-          });
-        }
-
-        log(`&nbsp;&nbsp;→ "${newTabName}": ${newRows.length} row(s) migrated${skipped?' ('+skipped+' already existed, skipped)':''}.`);
-        totalMoved += newRows.length;
-      }
-    }
-
-    log(`<br/><strong style="color:#27ae60;">✓ Migration complete — ${totalMoved} total row(s) moved.</strong>`);
-    log(`Original tabs left intact as backup. You can delete them manually in Google Sheets once verified.`);
-    toast('Migration complete','fas fa-code-branch','#27ae60');
-    fetchAssessmentNames();
-
-  }catch(e){
-    log(`<span style="color:#e74c3c;">✗ Error: ${esc(e.message||String(e))}</span>`);
-    toast('Migration failed: '+(e.message||e),'fas fa-triangle-exclamation','#e74c3c');
-  }
-}
-
 function saveDriveSettings(){
   config.driveSettings.trackingSheetId=document.getElementById('adminTrackId').value.trim();
   config.driveSettings.defaultFolderId=document.getElementById('adminFolderId').value.trim();
@@ -3485,11 +3336,6 @@ function getAssessmentName(){
   return (document.getElementById('assessmentName')||{}).value?.trim() || '';
 }
 
-// Tab name used in the sheet — appends teacher name so each teacher gets their own tab
-// e.g. "Final Assessment 2026 - Harden"
-// This keeps different teachers' templates from colliding in the same tab
-// Strip all known teacher and template suffixes from a tab name to get the base assessment name
-// Handles any combination of "- Teacher", "- Template", "- Teacher - Template" suffixes
 function stripTabSuffixes(name){
   if(!name) return '';
   let prev = '';
@@ -3576,17 +3422,6 @@ function buildSharedHeader(){
     ...all.map(i=>i.label),
     'Avg Score','Overall Comments'
   ];
-}
-
-/* Returns the name of the currently active template by matching sections */
-function getCurrentTemplateName(){
-  const tpls = getTemplates();
-  const currentItems = getAllItems().map(i=>i.label).join('|');
-  const match = tpls.find(tpl=>{
-    const tplItems = tpl.sections.flatMap(s=>s.subsections.flatMap(ss=>ss.items)).map(i=>i.label).join('|');
-    return tplItems === currentItems;
-  });
-  return match ? match.name : (getAssessmentName() || '');
 }
 
 /* ── Ensure the tab exists; return its sheetId (numeric) ─────── */
@@ -3788,13 +3623,8 @@ async function saveToSharedSheet(silent=false){
   }
   const tabName = getSheetTabName();
   if(!tabName){
+    // No assessment name — show the prompt modal instead of silently failing
     promptAssessmentName();
-    return false;
-  }
-  // Require teacher — without it the tab name has no suffix and may collide
-  const teacher = getFormMeta().teacherName || '';
-  if(!teacher){
-    if(!silent) toast('Please select a teacher before saving','fas fa-user-tie','#f39c12');
     return false;
   }
 
@@ -3962,8 +3792,7 @@ async function backgroundSync(){
 }
 
 /* ── Assessment name suggestions (from sheet tabs) ───────────── */
-let knownAssessmentNames        = []; // full tab names including teacher suffix
-let knownAssessmentNamesDisplay = []; // stripped names for the assessment input dropdown
+let knownAssessmentNames = [];
 async function fetchAssessmentNames(){
   const sharedId = getSharedSheetId();
   if(!sharedId||!accessToken) return;
@@ -4278,15 +4107,14 @@ function showConfirm({ title='Are you sure?', body='', okLabel='Confirm', okClas
    Sheet: 1h5EXqBDXVtxNkYWooC5oLgZ54LCoauE8Siuryq-QX4w
    Columns: A=Email, B=Name, C=Grade, D=Class
    ═══════════════════════════════════════════════════════════════ */
-const USERS_SHEET_ID  = '1h5EXqBDXVtxNkYWooC5oLgZ54LCoauE8Siuryq-QX4w';
+const USERS_SHEET_ID = '1T-c1smVOyfZpvViJq_FeLh1hJsvTnReLLzJT1UAW2dI';
 // Hardcoded district config sheet — all teachers pull from here on sign-in
 // Set this to the same sheet used in Admin → Drive Settings → Config Sheet ID
-const CONFIG_SHEET_ID = '1h5EXqBDXVtxNkYWooC5oLgZ54LCoauE8Siuryq-QX4w';
+const CONFIG_SHEET_ID = '1T-c1smVOyfZpvViJq_FeLh1hJsvTnReLLzJT1UAW2dI';
 // District Drive folder — all school sheets created by the setup wizard land here
 const DISTRICT_FOLDER_ID = '18AEjSb3ePq5JbGnJbjPFx4Mstt2tgrNQ';
-// School-specific localStorage namespace — prevents HHS and HMS from sharing data
-// when both are served from mharden-hhs.github.io
-const SCHOOL_KEY = 'hhs'; // wizard sets this to 'hms' etc. for other schools
+// School-specific localStorage namespace
+const SCHOOL_KEY = 'hms';
 const ls = {
   get:    k => localStorage.getItem(SCHOOL_KEY+'_'+k),
   set:    (k,v) => localStorage.setItem(SCHOOL_KEY+'_'+k, v),
@@ -5493,14 +5321,6 @@ async function runSetupExport(){
     icon:${JSON.stringify(setupData.icon||'fas fa-music')},
   },`;
 
-    // Replace SCHOOL_KEY so each school has its own localStorage namespace
-    const schoolSlug = (setupData.schoolName||'school').toLowerCase()
-      .replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'').slice(0,12);
-    src = src.replace(
-      /const SCHOOL_KEY = '[^']+';/,
-      `const SCHOOL_KEY = '${schoolSlug}';`
-    );
-
     // Replace USERS_SHEET_ID constant
     src = src.replace(
       /const USERS_SHEET_ID\s*=\s*'[^']+';/,
@@ -5615,7 +5435,7 @@ async function runSetupExport(){
       branding: { appName:'Guitar Class Assessment', appSubtitle:'Assessment Portal', schoolName:'Hanover School', icon:'fas fa-guitar' },
       sections: JSON.parse(JSON.stringify(DEFAULT_CONFIG.sections)),
     };
-    if(!getTemplates().length) saveTemplates([builtInTemplate]);
+    if(!getTemplates().length) saveTemplates([{"id":"tpl_1775137022717","name":"Class Piano Evaluation","savedAt":1775137022717,"sections":[{"id":"sec_1775136843635","title":"Piano Evaluation","icon":"fas fa-music","subsections":[{"label":"Scales","color":"default","items":[{"id":"item_1775136858002","label":"Major Scale 1","editable":true},{"id":"item_1775136863852","label":"Major Scale 2","editable":true}]},{"label":"Sight-Reading","color":"default","items":[{"id":"item_1775136891386","label":"Melodic Accuracy","editable":false},{"id":"item_1775136896419","label":"Rhythmic Accuracy","editable":false},{"id":"item_1775136914085","label":"Pulse","editable":false},{"id":"item_1775136919585","label":"Dynamics","editable":false}]},{"label":"Solo Performance","color":"default","items":[{"id":"item_1775136942185","label":"Technique (Fingering, Pedaling)","editable":false},{"id":"item_1775136959452","label":"Melodic Accuracy","editable":false},{"id":"item_1775136981468","label":"Rhythmic Accuracy","editable":false},{"id":"item_1775136988768","label":"Tempo/Puse","editable":false},{"id":"item_1775136993584","label":"Phrasing","editable":false},{"id":"item_1775137000034","label":"Dynamics","editable":false}]}]}],"scores":[{"v":"4","l":"4","label":"Mastery","c":"a4"},{"v":"3","l":"3","label":"Proficient","c":"a3"},{"v":"2","l":"2","label":"Developing","c":"a2"},{"v":"1","l":"1","label":"Not Achieved","c":"a1"},{"v":"0","l":"0","label":"Not Attempted","c":"a0"},{"v":"NA","l":"N/A","label":"Not Assessed","c":"ana"}],"classes":["1A","2A","1B","5B"],"teachers":["Wade","Harden"],"courses":[],"branding":{"appName":"Music Department Assessment Portal","appSubtitle":"Assessment Portal","schoolName":"Hanover School","icon":"fas fa-music"},"assessmentName":""},{"id":"tpl_1775084841608","name":"Term Song Choice","savedAt":1775084841608,"sections":[{"id":"sec_1775084672076","title":"Term Song Choice Evaluation","icon":"fas fa-music","subsections":[{"label":"Song Performance","color":"default","items":[{"id":"item_1775084734195","label":"Pitch Accuracy","editable":false},{"id":"item_1775084749248","label":"Rhythmic Accuracy","editable":false},{"id":"item_1775084756411","label":"Tempo/Puse","editable":false},{"id":"item_1775084765278","label":"Strumming Pattern/Right Hand","editable":false},{"id":"item_1775084772695","label":"Fretting/Left Hand","editable":false},{"id":"item_1775084782880","label":"Overall Performance","editable":false}]}]}],"scores":[{"v":"4","l":"4","label":"Mastery","c":"a4"},{"v":"3","l":"3","label":"Proficient","c":"a3"},{"v":"2","l":"2","label":"Developing","c":"a2"},{"v":"1","l":"1","label":"Not Achieved","c":"a1"},{"v":"0","l":"0","label":"Not Attempted","c":"a0"},{"v":"NA","l":"N/A","label":"Not Assessed","c":"ana"}],"classes":["1A","2A","1B","5B"],"teachers":["Wade","Harden"],"assessmentName":"Term Song Choice"},{"id":"tpl_builtin_guitar","name":"Guitar 1 — Final Assessment","savedAt":1775084145097,"assessmentName":"Final Assessment","scores":[{"v":"4","l":"4","label":"Mastery","c":"a4"},{"v":"3","l":"3","label":"Proficient","c":"a3"},{"v":"2","l":"2","label":"Developing","c":"a2"},{"v":"1","l":"1","label":"Not Achieved","c":"a1"},{"v":"0","l":"0","label":"Not Attempted","c":"a0"},{"v":"NA","l":"N/A","label":"Not Assessed","c":"ana"}],"classes":["1A","2A","1B","5B"],"teachers":["Wade","Harden"],"sections":[{"id":"chords","title":"Chord Shapes","icon":"fas fa-hand-back-fist","subsections":[{"label":"Major & Minor Chords","color":"default","items":[{"id":"maj1","label":"Major Chord 1","editable":true},{"id":"maj2","label":"Major Chord 2","editable":true},{"id":"min1","label":"Minor Chord 1","editable":true},{"id":"min2","label":"Minor Chord 2","editable":true}]},{"label":"Power Chords","color":"blue","items":[{"id":"pwr_e","label":"E-String Power Chord","editable":false},{"id":"pwr_a","label":"A-String Power Chord","editable":false}]},{"label":"Barre Chords","color":"amber","items":[{"id":"bar_emaj","label":"E Major Type Barre Chord","editable":false},{"id":"bar_amaj","label":"A Major Type Barre Chord","editable":false},{"id":"bar_emin","label":"E Minor Type Barre Chord","editable":false}]}]},{"id":"technique","title":"Technique & Performance","icon":"fas fa-music","subsections":[{"label":"Technique","color":"default","items":[{"id":"scale_g","label":"G Major Scale","editable":false},{"id":"song","label":"Song Choice (Verse / Chorus, 3+ Chords)","editable":false},{"id":"riff","label":"Riff Performance (2-3-4 String)","editable":false},{"id":"strum","label":"Strumming Patterns — G · D · Em · C","editable":false}]}]}]}]);
     config.sections = [];
     saveConfig();
   }
