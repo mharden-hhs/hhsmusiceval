@@ -6,7 +6,26 @@
 <title>Music Department Assessment Portal</title>
 <meta name="theme-color" content="#24435c"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script>
+/* Theme: saved choice (auto/light/dark) → data-theme; Bootstrap follows via data-bs-theme */
+(()=>{const r=document.documentElement;try{const t=localStorage.getItem('mdap_theme');if(t==='light'||t==='dark')r.dataset.theme=t;}catch(e){}
+const mq=matchMedia('(prefers-color-scheme: dark)');
+const set=()=>{const t=r.dataset.theme;r.setAttribute('data-bs-theme',t==='light'||t==='dark'?t:(mq.matches?'dark':'light'))};
+set();mq.addEventListener?.('change',set);new MutationObserver(set).observe(r,{attributes:true,attributeFilter:['data-theme']})})();
+/* Font Awesome kit: keep <i> elements (nest) so code that changes an icon's class keeps working */
+window.FontAwesomeConfig={autoReplaceSvg:'nest',observeMutations:true};
+/* Show every solid icon as duotone light (the kit's style); fall back to free icons if the kit can't load */
+(()=>{let fallback=false;
+const fix=el=>{const c=el.classList;if(!c)return;
+  if(!fallback){if(c.contains('fas')||c.contains('fa-solid')){c.remove('fas','fa-solid');c.add('fa-duotone','fa-light');}}
+  else if(c.contains('fa-duotone')){c.remove('fa-duotone','fa-light');c.add('fas');}};
+const scan=n=>{if(!n||n.nodeType!==1)return;if(n.tagName==='I')fix(n);n.querySelectorAll('i.fas,i.fa-solid,i.fa-duotone').forEach(fix);};
+const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(scan);else if(m.target.tagName==='I')fix(m.target);}});
+document.addEventListener('DOMContentLoaded',()=>{scan(document.body);mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});});
+setTimeout(()=>{const ok=window.FontAwesome||document.querySelector('svg.svg-inline--fa')||[...document.querySelectorAll('link[href],style')].some(l=>/fontawesome\.com/.test(l.href||'')||/--fa-/.test(l.textContent||''));
+  if(ok)return;fallback=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css';document.head.appendChild(l);scan(document.body);},5000);})();
+</script>
+<script src="https://kit.fontawesome.com/824e8933b1.js" crossorigin="anonymous" async></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap"/>
 <!-- Load Google APIs statically — dynamic injection is unreliable on Safari/iPad -->
 <script src="https://apis.google.com/js/api.js"></script>
@@ -20,7 +39,7 @@
 body{background:var(--light);font-family:'Lato',sans-serif;margin:0;padding:0;}
 
 /* CONFIG BANNER */
-#configBanner{background:#fff3cd;border-bottom:2px solid #ffc107;padding:9px 20px;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+#configBanner{background:var(--warnbg);border-bottom:2px solid var(--warnline);padding:9px 20px;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 #configBanner.hidden{display:none;}
 
 /* HEADER */
@@ -29,155 +48,155 @@ body{background:var(--light);font-family:'Lato',sans-serif;margin:0;padding:0;}
 .brand-logo{width:42px;height:42px;border-radius:8px;object-fit:contain;display:none;}
 .brand i.default-icon{font-size:24px;color:var(--accent);}
 .brand h1{font-size:18px;margin:0;font-weight:700;}
-.brand p{font-size:11px;color:#aaa;margin:0;}
+.brand p{font-size:11px;color:var(--muted);margin:0;}
 .header-right{display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
 
 /* TOOLBAR */
-.toolbar{background:white;border-bottom:1px solid #ddd;padding:7px 18px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.toolbar{background:var(--surface);border-bottom:1px solid var(--line);padding:7px 18px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
 .toolbar .btn{font-size:12px;padding:5px 11px;border-radius:18px;display:inline-flex;align-items:center;gap:5px;}
-.drive-status{font-size:12px;color:#666;margin-left:auto;display:flex;align-items:center;gap:5px;}
-.sdot{width:8px;height:8px;border-radius:50%;background:#ccc;display:inline-block;}
+.drive-status{font-size:12px;color:var(--soft);margin-left:auto;display:flex;align-items:center;gap:5px;}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--line2);display:inline-block;}
 .sdot.ok{background:#27ae60;} .sdot.busy{background:#f39c12;}
 
 /* STUDENT BAR */
-.student-bar{background:white;border-bottom:1px solid #e5e5e5;padding:9px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
-.student-bar label{font-size:12px;font-weight:600;color:#666;margin:0;white-space:nowrap;}
-.student-bar input,.student-bar select{font-size:13px;border:1px solid #ccc;border-radius:6px;padding:4px 8px;outline:none;}
+.student-bar{background:var(--surface);border-bottom:1px solid var(--line);padding:9px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.student-bar label{font-size:12px;font-weight:600;color:var(--soft);margin:0;white-space:nowrap;}
+.student-bar input,.student-bar select{font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:4px 8px;outline:none;}
 .student-bar input:focus,.student-bar select:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(232,184,109,.2);}
 
 /* MAIN */
 .main{padding:16px;max-width:1020px;margin:0 auto;}
 
 /* LEGEND */
-.legend-bar{background:white;border:1px solid #e5e5e5;border-radius:10px;padding:8px 14px;margin-bottom:14px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.legend-bar{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:14px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
 .lpill{font-size:11px;padding:2px 8px;border-radius:20px;color:white;font-weight:600;}
-.lp4{background:var(--s4)}.lp3{background:var(--s3)}.lp2{background:var(--s2)}.lp1{background:var(--s1)}.lp0{background:var(--s0)}.lpna{background:var(--sna);color:#555;}
+.lp4{background:var(--s4)}.lp3{background:var(--s3)}.lp2{background:var(--s2)}.lp1{background:var(--s1)}.lp0{background:var(--s0)}.lpna{background:var(--sna);color:var(--soft);}
 
 /* SECTION CARD */
-.sec-card{background:white;border-radius:12px;border:1px solid #e0e0e0;margin-bottom:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.sec-card{background:var(--surface);border-radius:12px;border:1px solid var(--line);margin-bottom:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);}
 .sec-head{background:var(--dk);color:white;padding:8px 14px;display:flex;align-items:center;gap:8px;}
 .sec-head i{color:var(--accent);font-size:14px;}
 .sec-head span{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;flex:1;}
-.sec-sub{background:#f0ebe3;border-bottom:1px solid #ddd;padding:5px 14px;font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.4px;}
+.sec-sub{background:var(--panel);border-bottom:1px solid var(--line);padding:5px 14px;font-size:11px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.4px;}
 
 /* ASSESSMENT ROW */
-.a-row{display:grid;grid-template-columns:270px 1fr 150px;border-bottom:1px solid #f2f2f2;align-items:stretch;min-height:48px;}
+.a-row{display:grid;grid-template-columns:270px 1fr 150px;border-bottom:1px solid var(--line);align-items:stretch;min-height:48px;}
 .a-row:last-child{border-bottom:none;}
-.a-row:hover{background:#fafaf8;}
-.row-lbl{padding:8px 10px 8px 14px;font-size:13px;color:#333;display:flex;align-items:center;border-right:1px solid #f0f0f0;gap:4px;}
-.chord-inp{border:none;border-bottom:1px dashed #bbb;background:transparent;font-size:12px;color:#444;width:108px;outline:none;padding:1px 3px;}
-.chord-inp:focus{border-bottom-color:var(--accent);background:#fffdf5;}
+.a-row:hover{background:var(--panel);}
+.row-lbl{padding:8px 10px 8px 14px;font-size:13px;color:var(--ink);display:flex;align-items:center;border-right:1px solid var(--line);gap:4px;}
+.chord-inp{border:none;border-bottom:1px dashed var(--line2);background:transparent;font-size:12px;color:var(--ink);width:108px;outline:none;padding:1px 3px;}
+.chord-inp:focus{border-bottom-color:var(--accent);background:var(--hover);}
 .score-btns{display:flex;align-items:center;padding:6px 9px;gap:4px;flex-wrap:wrap;}
-.sb{width:33px;height:33px;border-radius:50%;border:2px solid #ddd;background:white;cursor:pointer;font-size:11px;font-weight:700;color:#999;transition:all .12s;display:flex;align-items:center;justify-content:center;padding:0;}
+.sb{width:33px;height:33px;border-radius:50%;border:2px solid var(--line);background:var(--surface);cursor:pointer;font-size:11px;font-weight:700;color:var(--muted);transition:all .12s;display:flex;align-items:center;justify-content:center;padding:0;}
 .sb:hover{transform:scale(1.12);}
 .sb.a4{background:var(--s4);border-color:var(--s4);color:white;}
 .sb.a3{background:var(--s3);border-color:var(--s3);color:white;}
 .sb.a2{background:var(--s2);border-color:var(--s2);color:white;}
 .sb.a1{background:var(--s1);border-color:var(--s1);color:white;}
 .sb.a0{background:var(--s0);border-color:var(--s0);color:white;}
-.sb.ana{background:var(--sna);border-color:#aaa;color:#555;}
+.sb.ana{background:var(--sna);border-color:var(--line2);color:var(--soft);}
 .row-cmt{padding:6px 9px 6px 4px;display:flex;align-items:center;}
-.row-cmt input{width:100%;font-size:12px;border:1px solid #e0e0e0;border-radius:6px;padding:4px 7px;color:#555;outline:none;background:#fafafa;}
-.row-cmt input:focus{border-color:var(--accent);background:white;}
+.row-cmt input{width:100%;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:4px 7px;color:var(--soft);outline:none;background:var(--panel);}
+.row-cmt input:focus{border-color:var(--accent);background:var(--surface);}
 
 /* SUMMARY */
-.summary{background:white;border-radius:12px;border:1px solid #e0e0e0;padding:14px 16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
-.summary h5{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#888;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.summary{background:var(--surface);border-radius:12px;border:1px solid var(--line);padding:14px 16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.summary h5{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;}
-.stat-box{background:#f8f6f2;border-radius:9px;padding:9px;text-align:center;border:1px solid #eee;}
+.stat-box{background:var(--panel);border-radius:9px;padding:9px;text-align:center;border:1px solid var(--line);}
 .stat-num{font-size:24px;font-weight:700;line-height:1.1;}
-.stat-lbl{font-size:10px;color:#888;margin-top:2px;}
-.prog-wrap{height:7px;border-radius:4px;overflow:hidden;background:#eee;margin-top:9px;display:flex;}
+.stat-lbl{font-size:10px;color:var(--muted);margin-top:2px;}
+.prog-wrap{height:7px;border-radius:4px;overflow:hidden;background:var(--panel);margin-top:9px;display:flex;}
 .pseg{height:100%;transition:width .4s;}
 
 /* ══ ADMIN PANEL ══════════════════════════════════════════════ */
 .admin-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;align-items:flex-start;justify-content:center;padding-top:40px;overflow-y:auto;}
 .admin-overlay.open{display:flex;}
-.admin-box{background:white;border-radius:14px;width:92%;max-width:860px;overflow:hidden;box-shadow:0 12px 50px rgba(0,0,0,.25);margin-bottom:40px;}
+.admin-box{background:var(--surface);border-radius:14px;width:92%;max-width:860px;overflow:hidden;box-shadow:0 12px 50px rgba(0,0,0,.25);margin-bottom:40px;}
 .admin-header{background:var(--dk);color:white;padding:14px 20px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--accent);}
 .admin-header i{color:var(--accent);font-size:18px;}
 .admin-header h3{margin:0;font-size:16px;font-weight:700;flex:1;}
-.admin-tabs{display:flex;background:#f5f5f5;border-bottom:1px solid #e0e0e0;}
-.admin-tab{padding:10px 20px;font-size:13px;font-weight:600;color:#666;cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;white-space:nowrap;}
-.admin-tab.active{color:var(--dk);border-bottom-color:var(--accent);background:white;}
-.admin-tab:hover:not(.active){background:#efefef;}
+.admin-tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--line);}
+.admin-tab{padding:10px 20px;font-size:13px;font-weight:600;color:var(--soft);cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;white-space:nowrap;}
+.admin-tab.active{color:var(--head);border-bottom-color:var(--accent);background:var(--surface);}
+.admin-tab:hover:not(.active){background:var(--panel);}
 .admin-body{padding:20px;}
 .admin-section{display:none;}
 .admin-section.active{display:block;}
 
 /* SECTION BUILDER */
-.sec-builder{border:1px solid #e0e0e0;border-radius:10px;margin-bottom:14px;overflow:hidden;}
-.sec-builder-head{background:#f8f6f2;padding:9px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #e0e0e0;}
-.sec-builder-head input{font-size:14px;font-weight:700;border:none;background:transparent;outline:none;flex:1;color:var(--dk);}
-.sec-builder-head input:focus{background:#fff9ee;border-bottom:1px solid var(--accent);}
+.sec-builder{border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden;}
+.sec-builder-head{background:var(--panel);padding:9px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);}
+.sec-builder-head input{font-size:14px;font-weight:700;border:none;background:transparent;outline:none;flex:1;color:var(--head);}
+.sec-builder-head input:focus{background:var(--hover);border-bottom:1px solid var(--accent);}
 .sec-builder-body{padding:10px 14px;}
-.item-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #f5f5f5;}
+.item-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);}
 .item-row:last-child{border-bottom:none;}
-.drag-handle{color:#ccc;cursor:grab;font-size:14px;padding:0 3px;}
+.drag-handle{color:var(--faint);cursor:grab;font-size:14px;padding:0 3px;}
 .drag-handle:active{cursor:grabbing;}
-.item-row input.item-name{flex:1;font-size:13px;border:1px solid #e0e0e0;border-radius:6px;padding:5px 9px;outline:none;}
+.item-row input.item-name{flex:1;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:5px 9px;outline:none;}
 .item-row input.item-name:focus{border-color:var(--accent);}
-.item-row .cb-wrap{display:flex;align-items:center;gap:4px;font-size:11px;color:#888;white-space:nowrap;}
+.item-row .cb-wrap{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);white-space:nowrap;}
 .item-row .cb-wrap input{width:14px;height:14px;}
-.btn-icon{width:30px;height:30px;border-radius:6px;border:1px solid #e0e0e0;background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;transition:all .12s;}
-.btn-icon:hover{background:#fee;border-color:#e74c3c;color:#e74c3c;}
-.btn-icon.add:hover{background:#efffef;border-color:#27ae60;color:#27ae60;}
+.btn-icon{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);transition:all .12s;}
+.btn-icon:hover{background:var(--badbg);border-color:#e74c3c;color:#e74c3c;}
+.btn-icon.add:hover{background:var(--okbg);border-color:#27ae60;color:#27ae60;}
 .add-item-row{padding:8px 0 2px;display:flex;gap:7px;align-items:center;}
-.add-item-row input{flex:1;font-size:13px;border:1px dashed #ccc;border-radius:6px;padding:5px 9px;outline:none;background:#fafafa;}
-.add-item-row input:focus{border-color:var(--accent);background:white;}
+.add-item-row input{flex:1;font-size:13px;border:1px dashed var(--line2);border-radius:6px;padding:5px 9px;outline:none;background:var(--panel);}
+.add-item-row input:focus{border-color:var(--accent);background:var(--surface);}
 
 /* SUB-SECTION BUILDER */
-.subsec-row{background:#f0ebe3;border-radius:6px;padding:6px 10px;margin-bottom:4px;display:flex;align-items:center;gap:7px;}
-.subsec-row input{flex:1;font-size:12px;border:1px solid #ddd;border-radius:5px;padding:3px 7px;outline:none;background:white;}
+.subsec-row{background:var(--panel);border-radius:6px;padding:6px 10px;margin-bottom:4px;display:flex;align-items:center;gap:7px;}
+.subsec-row input{flex:1;font-size:12px;border:1px solid var(--line);border-radius:5px;padding:3px 7px;outline:none;background:var(--surface);}
 .subsec-row input:focus{border-color:var(--accent);}
 
 /* CLASS LIST */
-.class-tag{display:inline-flex;align-items:center;gap:5px;background:#f0f0f0;border:1px solid #ddd;border-radius:20px;padding:4px 12px;font-size:13px;margin:4px;}
-.class-tag button{background:none;border:none;color:#aaa;cursor:pointer;font-size:12px;padding:0;line-height:1;}
+.class-tag{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:13px;margin:4px;}
+.class-tag button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0;line-height:1;}
 .class-tag button:hover{color:#e74c3c;}
-.meta-field-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f5f5f5;}
-.meta-field-row input{flex:1;font-size:13px;border:1px solid #e0e0e0;border-radius:6px;padding:5px 9px;outline:none;}
+.meta-field-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);}
+.meta-field-row input{flex:1;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:5px 9px;outline:none;}
 .meta-field-row input:focus{border-color:var(--accent);}
-.meta-field-row select{font-size:12px;border:1px solid #e0e0e0;border-radius:6px;padding:5px 7px;outline:none;}
+.meta-field-row select{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:5px 7px;outline:none;}
 
 /* DRIVE CONFIG */
-.drive-cfg-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f5f5f5;}
-.drive-cfg-row label{font-size:13px;font-weight:600;color:#555;min-width:200px;}
-.drive-cfg-row input{flex:1;font-size:13px;border:1px solid #e0e0e0;border-radius:6px;padding:5px 9px;outline:none;}
+.drive-cfg-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);}
+.drive-cfg-row label{font-size:13px;font-weight:600;color:var(--soft);min-width:200px;}
+.drive-cfg-row input{flex:1;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:5px 9px;outline:none;}
 .drive-cfg-row input:focus{border-color:var(--accent);}
 
 /* PIN MODAL */
 .pin-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:3000;align-items:center;justify-content:center;}
 .pin-overlay.open{display:flex;}
-.pin-box{background:white;border-radius:14px;padding:30px;max-width:340px;width:90%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.25);}
+.pin-box{background:var(--surface);border-radius:14px;padding:30px;max-width:340px;width:90%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.25);}
 .pin-box h4{font-weight:700;margin-bottom:4px;}
-.pin-box p{color:#888;font-size:13px;margin-bottom:20px;}
+.pin-box p{color:var(--muted);font-size:13px;margin-bottom:20px;}
 .pin-input{display:flex;gap:10px;justify-content:center;margin-bottom:18px;}
-.pin-input input{width:48px;height:54px;text-align:center;font-size:22px;font-weight:700;border:2px solid #ddd;border-radius:10px;outline:none;color:var(--dk);}
+.pin-input input{width:48px;height:54px;text-align:center;font-size:22px;font-weight:700;border:2px solid var(--line);border-radius:10px;outline:none;color:var(--head);}
 .pin-input input:focus{border-color:var(--accent);}
 .pin-error{color:#e74c3c;font-size:13px;margin-bottom:10px;min-height:18px;}
 
 /* GENERAL MODALS */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;}
 .overlay.open{display:flex;}
-.modal-box{background:white;border-radius:14px;padding:24px;max-width:480px;width:92%;box-shadow:0 8px 40px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto;}
+.modal-box{background:var(--surface);border-radius:14px;padding:24px;max-width:480px;width:92%;box-shadow:0 8px 40px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto;}
 .modal-box h4{font-weight:700;margin-bottom:3px;}
-.modal-sub{color:#888;font-size:13px;margin-bottom:16px;}
-.drive-opt{border:2px solid #e0e0e0;border-radius:10px;padding:11px 13px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:11px;transition:border-color .13s;}
-.drive-opt:hover{border-color:var(--accent);background:#fffdf5;}
+.modal-sub{color:var(--muted);font-size:13px;margin-bottom:16px;}
+.drive-opt{border:2px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:11px;transition:border-color .13s;}
+.drive-opt:hover{border-color:var(--accent);background:var(--hover);}
 .drive-opt i{font-size:19px;min-width:22px;text-align:center;}
 .opt-title{font-size:13px;font-weight:600;}
-.opt-desc{font-size:11px;color:#888;}
-.client-id-box{border:1px dashed #bbb;border-radius:8px;padding:12px;margin-top:10px;background:#fafafa;}
-.client-id-box label{font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:4px;}
-.client-id-box input{width:100%;font-size:12px;border:1px solid #ccc;border-radius:6px;padding:5px 8px;outline:none;}
-.setup-steps{background:#f0f4ff;border-radius:8px;padding:11px;margin-top:9px;font-size:12px;color:#333;line-height:1.7;}
+.opt-desc{font-size:11px;color:var(--muted);}
+.client-id-box{border:1px dashed var(--line2);border-radius:8px;padding:12px;margin-top:10px;background:var(--panel);}
+.client-id-box label{font-size:12px;font-weight:600;color:var(--soft);display:block;margin-bottom:4px;}
+.client-id-box input{width:100%;font-size:12px;border:1px solid var(--line2);border-radius:6px;padding:5px 8px;outline:none;}
+.setup-steps{background:#f0f4ff;border-radius:8px;padding:11px;margin-top:9px;font-size:12px;color:var(--ink);line-height:1.7;}
 .setup-steps ol{margin:0;padding-left:16px;}
-.setup-steps a{color:#1a73e8;}
-.hist-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid #f0f0f0;font-size:13px;}
+.setup-steps a{color:var(--sel);}
+.hist-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;}
 .hist-row:last-child{border-bottom:none;}
 .hist-name{flex:1;font-weight:600;}
-.hist-meta{font-size:11px;color:#888;}
+.hist-meta{font-size:11px;color:var(--muted);}
 
 /* TOAST */
 .toast-wrap{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:7px;pointer-events:none;}
@@ -189,20 +208,20 @@ body{background:var(--light);font-family:'Lato',sans-serif;margin:0;padding:0;}
 
 /* ══ STUDENT BAR LIVE SEARCH ═════════════════════════════════ */
 .sb-search-wrap{position:relative;display:inline-flex;align-items:center;}
-.sb-search-wrap input.sb-search{font-size:13px;border:1px solid #ccc;border-radius:6px;padding:4px 28px 4px 8px;outline:none;width:210px;transition:border-color .15s,box-shadow .15s;}
+.sb-search-wrap input.sb-search{font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:4px 28px 4px 8px;outline:none;width:210px;transition:border-color .15s,box-shadow .15s;}
 .sb-search-wrap input.sb-search:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(232,184,109,.2);}
-.sb-search-wrap input.sb-search.filled{background:#fffdf5;border-color:#c8a84b;font-weight:600;color:var(--dk);}
-.sb-clear-btn{position:absolute;right:7px;background:none;border:none;cursor:pointer;color:#bbb;font-size:13px;padding:0;line-height:1;display:none;}
+.sb-search-wrap input.sb-search.filled{background:var(--hover);border-color:#c8a84b;font-weight:600;color:var(--head);}
+.sb-clear-btn{position:absolute;right:7px;background:none;border:none;cursor:pointer;color:var(--faint);font-size:13px;padding:0;line-height:1;display:none;}
 .sb-clear-btn:hover{color:#e74c3c;}
-.sb-dropdown{position:absolute;top:calc(100% + 4px);left:0;width:340px;background:white;border:1px solid #ddd;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.12);z-index:500;display:none;overflow:hidden;}
+.sb-dropdown{position:absolute;top:calc(100% + 4px);left:0;width:340px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.12);z-index:500;display:none;overflow:hidden;}
 .sb-dropdown.open{display:block;}
-.sb-drop-item{padding:9px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:1px solid #f5f5f5;transition:background .1s;}
+.sb-drop-item{padding:9px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);transition:background .1s;}
 .sb-drop-item:last-child{border-bottom:none;}
-.sb-drop-item:hover,.sb-drop-item.highlighted{background:#fffdf5;}
-.sb-drop-name{font-size:13px;font-weight:600;color:var(--dk);flex:1;}
-.sb-drop-meta{font-size:11px;color:#888;}
-.sb-drop-empty{padding:10px 14px;font-size:13px;color:#aaa;font-style:italic;}
-.sb-student-chip{display:inline-flex;align-items:center;gap:7px;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:20px;padding:3px 10px 3px 12px;font-size:12px;font-weight:600;color:#1b5e20;max-width:240px;}
+.sb-drop-item:hover,.sb-drop-item.highlighted{background:var(--hover);}
+.sb-drop-name{font-size:13px;font-weight:600;color:var(--head);flex:1;}
+.sb-drop-meta{font-size:11px;color:var(--muted);}
+.sb-drop-empty{padding:10px 14px;font-size:13px;color:var(--muted);font-style:italic;}
+.sb-student-chip{display:inline-flex;align-items:center;gap:7px;background:var(--okbg);border:1px solid var(--okline);border-radius:20px;padding:3px 10px 3px 12px;font-size:12px;font-weight:600;color:var(--oktext);max-width:240px;}
 .sb-student-chip .chip-sub{font-weight:400;color:#388e3c;font-size:11px;margin-left:2px;}
 .sb-student-chip button{background:none;border:none;cursor:pointer;color:#66bb6a;font-size:12px;padding:0;line-height:1;margin-left:2px;}
 .sb-student-chip button:hover{color:#e74c3c;}
@@ -211,56 +230,56 @@ body{background:var(--light);font-family:'Lato',sans-serif;margin:0;padding:0;}
 #confirmModal,
 #assignmentModal{ z-index:5000!important; }
 .modal-backdrop{ z-index:4999!important; }
-.tpl-card{border:1.5px solid #e0e0e0;border-radius:10px;padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px;background:white;}
-.tpl-card:hover{border-color:var(--accent);background:#fffdf5;transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.07);}
-.tpl-card.tpl-default{border-color:#a5d6a7;background:#f1f8f1;}
+.tpl-card{border:1.5px solid var(--line);border-radius:10px;padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px;background:var(--surface);}
+.tpl-card:hover{border-color:var(--accent);background:var(--hover);transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.07);}
+.tpl-card.tpl-default{border-color:var(--okline);background:#f1f8f1;}
 .tpl-icon{width:38px;height:38px;border-radius:8px;background:var(--dk);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .tpl-icon i{color:var(--accent);font-size:16px;}
-.tpl-name{font-size:14px;font-weight:700;color:var(--dk);}
-.tpl-meta{font-size:11px;color:#888;margin-top:2px;}
+.tpl-name{font-size:14px;font-weight:700;color:var(--head);}
+.tpl-meta{font-size:11px;color:var(--muted);margin-top:2px;}
 .tpl-actions{margin-left:auto;display:flex;gap:5px;flex-shrink:0;}
-.tpl-empty{text-align:center;padding:28px 16px;color:#aaa;font-size:13px;}
-.tpl-empty i{font-size:32px;display:block;margin-bottom:8px;color:#ddd;}
+.tpl-empty{text-align:center;padding:28px 16px;color:var(--muted);font-size:13px;}
+.tpl-empty i{font-size:32px;display:block;margin-bottom:8px;color:var(--faint);}
 
 /* Startup modal overlay */
 .startup-overlay{display:none;position:fixed;inset:0;background:rgba(15,15,30,.75);z-index:4000;align-items:center;justify-content:center;padding:20px;}
 .startup-overlay.open{display:flex;}
-.startup-box{background:white;border-radius:16px;width:100%;max-width:520px;overflow:hidden;box-shadow:0 16px 60px rgba(0,0,0,.3);}
+.startup-box{background:var(--surface);border-radius:16px;width:100%;max-width:520px;overflow:hidden;box-shadow:0 16px 60px rgba(0,0,0,.3);}
 .startup-hero{background:linear-gradient(135deg,var(--dk),#0f3460);padding:24px 24px 20px;color:white;text-align:center;}
 .startup-hero i{font-size:36px;color:var(--accent);margin-bottom:10px;display:block;}
 .startup-hero h3{margin:0 0 4px;font-size:18px;font-weight:900;}
-.startup-hero p{margin:0;font-size:13px;color:#aaa;}
+.startup-hero p{margin:0;font-size:13px;color:var(--muted);}
 .startup-body{padding:20px;}
 
 @media print{.startup-overlay,.tpl-card{display:none!important;}}
 .report-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto;}
 .report-overlay.open{display:flex;}
-.report-box{background:white;border-radius:14px;width:100%;max-width:720px;overflow:hidden;box-shadow:0 12px 50px rgba(0,0,0,.25);margin-bottom:30px;}
+.report-box{background:var(--surface);border-radius:14px;width:100%;max-width:720px;overflow:hidden;box-shadow:0 12px 50px rgba(0,0,0,.25);margin-bottom:30px;}
 .report-header{background:var(--dk);color:white;padding:13px 18px;display:flex;align-items:center;gap:9px;border-bottom:3px solid var(--accent);}
 .report-header i{color:var(--accent);font-size:16px;}
 .report-header h3{margin:0;font-size:15px;font-weight:700;flex:1;}
-.report-tabs{display:flex;background:#f5f5f5;border-bottom:1px solid #e0e0e0;}
-.report-tab{padding:9px 18px;font-size:13px;font-weight:600;color:#666;cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;white-space:nowrap;}
-.report-tab.active{color:var(--dk);border-bottom-color:var(--accent);background:white;}
-.report-tab:hover:not(.active){background:#efefef;}
+.report-tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--line);}
+.report-tab{padding:9px 18px;font-size:13px;font-weight:600;color:var(--soft);cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;white-space:nowrap;}
+.report-tab.active{color:var(--head);border-bottom-color:var(--accent);background:var(--surface);}
+.report-tab:hover:not(.active){background:var(--panel);}
 .report-body{padding:18px;}
 .report-section{display:none;}
 .report-section.active{display:block;}
 
 /* Student lookup */
 .lookup-wrap{position:relative;margin-bottom:14px;}
-.lookup-wrap input{width:100%;font-size:14px;border:1px solid #ccc;border-radius:8px;padding:8px 12px 8px 36px;outline:none;}
+.lookup-wrap input{width:100%;font-size:14px;border:1px solid var(--line2);border-radius:8px;padding:8px 12px 8px 36px;outline:none;}
 .lookup-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(232,184,109,.2);}
-.lookup-wrap .search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#aaa;font-size:14px;}
-.lookup-results{border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;margin-bottom:14px;display:none;}
-.lookup-row{padding:9px 14px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #f5f5f5;transition:background .1s;}
+.lookup-wrap .search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;}
+.lookup-results{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px;display:none;}
+.lookup-row{padding:9px 14px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);transition:background .1s;}
 .lookup-row:last-child{border-bottom:none;}
-.lookup-row:hover{background:#fffdf5;}
+.lookup-row:hover{background:var(--hover);}
 .lookup-row .lk-name{font-weight:600;flex:1;}
-.lookup-row .lk-meta{font-size:11px;color:#888;}
-.selected-student{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:10px 14px;margin-bottom:14px;display:none;font-size:13px;}
+.lookup-row .lk-meta{font-size:11px;color:var(--muted);}
+.selected-student{background:var(--okbg);border:1px solid var(--okline);border-radius:8px;padding:10px 14px;margin-bottom:14px;display:none;font-size:13px;}
 .selected-student .ss-name{font-weight:700;font-size:14px;}
-.selected-student .ss-meta{color:#555;font-size:12px;margin-top:2px;}
+.selected-student .ss-meta{color:var(--soft);font-size:12px;margin-top:2px;}
 
 /* Email preview */
 .email-preview{border:1px solid #e0e0e0;border-radius:10px;overflow:hidden;margin-bottom:14px;}
@@ -296,40 +315,64 @@ body{background:var(--light);font-family:'Lato',sans-serif;margin:0;padding:0;}
 }
 @media(max-width:640px){
   .a-row{grid-template-columns:1fr;}
-  .row-lbl{border-right:none;border-bottom:1px solid #f0f0f0;}
+  .row-lbl{border-right:none;border-bottom:1px solid var(--line);}
 }
 
 /* ══ CLASS ROSTER SIDEBAR ══════════════════════════════════════ */
 .app-body{display:flex;align-items:flex-start;min-height:0;}
 .app-body .main{flex:1;min-width:0;}
-.roster-sidebar{width:280px;flex-shrink:0;background:white;border-left:1px solid #e0e0e0;height:calc(100vh - 160px);position:sticky;top:0;display:flex;flex-direction:column;overflow:hidden;transition:width .2s;z-index:100;}
+.roster-sidebar{width:280px;flex-shrink:0;background:var(--surface);border-left:1px solid var(--line);height:calc(100vh - 160px);position:sticky;top:0;display:flex;flex-direction:column;overflow:hidden;transition:width .2s;z-index:100;}
 .roster-sidebar.closed{width:0;border:none;overflow:hidden;}
 .roster-header{background:var(--dk);color:white;padding:10px 14px;display:flex;align-items:center;gap:8px;flex-shrink:0;border-bottom:2px solid var(--accent);}
 .roster-header i{color:var(--accent);font-size:13px;}
 .roster-header span{font-size:13px;font-weight:700;flex:1;}
-.roster-selectors{padding:10px 12px;border-bottom:1px solid #eee;flex-shrink:0;background:#fafafa;}
-.roster-selectors select{width:100%;font-size:12px;border:1px solid #ddd;border-radius:6px;padding:5px 8px;outline:none;margin-bottom:6px;color:#333;}
+.roster-selectors{padding:10px 12px;border-bottom:1px solid var(--line);flex-shrink:0;background:var(--panel);}
+.roster-selectors select{width:100%;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:5px 8px;outline:none;margin-bottom:6px;color:var(--ink);}
 .roster-selectors select:last-child{margin-bottom:0;}
 .roster-list{flex:1;overflow-y:auto;padding:8px 0;}
-.roster-student{display:flex;align-items:center;gap:9px;padding:9px 14px;cursor:pointer;border-bottom:1px solid #f5f5f5;transition:background .1s;}
-.roster-student:hover{background:#fffdf5;}
-.roster-student.active{background:#e8f5e9;border-left:3px solid #27ae60;}
+.roster-student{display:flex;align-items:center;gap:9px;padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--line);transition:background .1s;}
+.roster-student:hover{background:var(--hover);}
+.roster-student.active{background:var(--okbg);border-left:3px solid #27ae60;}
 .roster-student.active-current{background:#e8f0fe;border-left:3px solid #1a73e8;}
 .rs-badge{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
-.rs-none{background:#f0f0f0;color:#bbb;}
-.rs-partial{background:#fff3cd;color:#856404;}
-.rs-done{background:#e8f5e9;color:#27ae60;}
-.rs-name{font-size:12px;font-weight:600;color:var(--dk);flex:1;line-height:1.3;}
-.rs-meta{font-size:10px;color:#aaa;}
+.rs-none{background:var(--panel);color:var(--faint);}
+.rs-partial{background:var(--warnbg);color:var(--warntext);}
+.rs-done{background:var(--okbg);color:#27ae60;}
+.rs-name{font-size:12px;font-weight:600;color:var(--head);flex:1;line-height:1.3;}
+.rs-meta{font-size:10px;color:var(--muted);}
 .rs-avg{font-size:11px;font-weight:700;color:#27ae60;flex-shrink:0;}
-.roster-empty{padding:20px 14px;text-align:center;color:#aaa;font-size:12px;}
-.roster-empty i{font-size:24px;display:block;margin-bottom:8px;color:#ddd;}
-.roster-footer{padding:8px 12px;border-top:1px solid #eee;font-size:11px;color:#888;background:#fafafa;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;}
-.btn-roster{color:#1a73e8;border-color:#1a73e8;}
+.roster-empty{padding:20px 14px;text-align:center;color:var(--muted);font-size:12px;}
+.roster-empty i{font-size:24px;display:block;margin-bottom:8px;color:var(--faint);}
+.roster-footer{padding:8px 12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);background:var(--panel);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;}
+.btn-roster{color:var(--sel);border-color:#1a73e8;}
 .btn-roster.active{background:#1a73e8;color:white;}
 @media(max-width:768px){
   .roster-sidebar{width:240px;}
 }
+
+
+/* ══ THEME TOKENS (light default · dark via system or toggle) ══ */
+:root{--bg:#ffffff;--ink:#17151c;--soft:#5d5866;--muted:#888888;--faint:#bbbbbb;--line:#e3dfe7;--line2:#c9c4cf;--panel:#f7f4f8;--surface:#ffffff;--hover:#fffdf5;--rose:#fdecc9;--roseline:#f0d9a8;--sel:#1f6fd1;--head:#24435c;--ok:#15803d;--okbg:#e6f6ec;--okline:#a5d6a7;--oktext:#1b5e20;--bad:#c8102e;--badbg:#fde8ec;--badline:#ef9a9a;--badtext:#c62828;--infobg:#e8f4fd;--infoline:#90caf9;--infotext:#1a5276;--warnbg:#fff3cd;--warnline:#ffc107;--warntext:#856404;--purple:#7b1fa2;--goldd:#d9962c;--sub-blue-bg:#e8f3fd;--sub-blue-fg:#1a5276;--sub-amber-bg:#fdf3e3;--sub-amber-fg:#784212;--sub-green-bg:#e8f8f5;--sub-green-fg:#145a32;--sub-purple-bg:#f3eeff;--sub-purple-fg:#4a235a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12101a;--ink:#ece9f2;--soft:#aaa4b6;--muted:#8d879a;--faint:#6b6578;--line:#34303f;--line2:#4a4558;--panel:#1b1825;--surface:#221e2d;--hover:#2a2537;--rose:#3b3221;--roseline:#5a4a2a;--sel:#6aa8ff;--head:#fbb954;--ok:#4ade80;--okbg:#14301f;--okline:#2f6b45;--oktext:#86efac;--bad:#ff6b81;--badbg:#3a141d;--badline:#7a2a3a;--badtext:#ff9aa9;--infobg:#12263a;--infoline:#2c5a85;--infotext:#9cc8f0;--warnbg:#3a2f12;--warnline:#7a6320;--warntext:#f5d27a;--purple:#ce93d8;--goldd:#fbb954;--sub-blue-bg:#142638;--sub-blue-fg:#9cc8f0;--sub-amber-bg:#352a17;--sub-amber-fg:#f5c98a;--sub-green-bg:#13291f;--sub-green-fg:#86efac;--sub-purple-bg:#2a1f38;--sub-purple-fg:#d8b4fe;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#12101a;--ink:#ece9f2;--soft:#aaa4b6;--muted:#8d879a;--faint:#6b6578;--line:#34303f;--line2:#4a4558;--panel:#1b1825;--surface:#221e2d;--hover:#2a2537;--rose:#3b3221;--roseline:#5a4a2a;--sel:#6aa8ff;--head:#fbb954;--ok:#4ade80;--okbg:#14301f;--okline:#2f6b45;--oktext:#86efac;--bad:#ff6b81;--badbg:#3a141d;--badline:#7a2a3a;--badtext:#ff9aa9;--infobg:#12263a;--infoline:#2c5a85;--infotext:#9cc8f0;--warnbg:#3a2f12;--warnline:#7a6320;--warntext:#f5d27a;--purple:#ce93d8;--goldd:#fbb954;--sub-blue-bg:#142638;--sub-blue-fg:#9cc8f0;--sub-amber-bg:#352a17;--sub-amber-fg:#f5c98a;--sub-green-bg:#13291f;--sub-green-fg:#86efac;--sub-purple-bg:#2a1f38;--sub-purple-fg:#d8b4fe;color-scheme:dark}
+@media print{:root,:root[data-theme]{--bg:#ffffff;--ink:#17151c;--soft:#5d5866;--muted:#888888;--faint:#bbbbbb;--line:#e3dfe7;--line2:#c9c4cf;--panel:#f7f4f8;--surface:#ffffff;--hover:#fffdf5;--rose:#fdecc9;--roseline:#f0d9a8;--sel:#1f6fd1;--head:#24435c;--ok:#15803d;--okbg:#e6f6ec;--okline:#a5d6a7;--oktext:#1b5e20;--bad:#c8102e;--badbg:#fde8ec;--badline:#ef9a9a;--badtext:#c62828;--infobg:#e8f4fd;--infoline:#90caf9;--infotext:#1a5276;--warnbg:#fff3cd;--warnline:#ffc107;--warntext:#856404;--purple:#7b1fa2;--goldd:#d9962c;--sub-blue-bg:#e8f3fd;--sub-blue-fg:#1a5276;--sub-amber-bg:#fdf3e3;--sub-amber-fg:#784212;--sub-green-bg:#e8f8f5;--sub-green-fg:#145a32;--sub-purple-bg:#f3eeff;--sub-purple-fg:#4a235a;color-scheme:light}}
+body{background:var(--bg);color:var(--ink);}
+.email-preview-body{background:#ffffff;color:#222;}
+.modal-content{background:var(--surface);color:var(--ink);}
+.modal-header{border-bottom-color:var(--line);} .modal-footer{border-top-color:var(--line);}
+.form-control,.form-select{background-color:var(--surface);color:var(--ink);}
+input,select,textarea{color:inherit;}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1;}
+/* Font Awesome duotone colouring */
+.svg-inline--fa{--fa-secondary-opacity:.4;}
+.toolbar .btn i{--fa-primary-color:#ffffff;--fa-secondary-color:var(--gold);--fa-secondary-opacity:.95;}
+.toolbar #btnSaveDrive i,.toolbar .btn-roster.active i{--fa-primary-color:var(--navy);--fa-secondary-color:var(--navy);--fa-secondary-opacity:.4;}
+.header-right .btn i,.brand i.default-icon,#userBadge i{--fa-primary-color:var(--navy);--fa-secondary-color:var(--navy);--fa-secondary-opacity:.35;}
+.header-right .btn:hover i{--fa-primary-color:#ffffff;--fa-secondary-color:var(--gold);--fa-secondary-opacity:.9;}
+.sec-head i,.roster-header i,.admin-header i,.report-header i,.modal-header i{--fa-primary-color:#ffffff;--fa-secondary-color:var(--gold);--fa-secondary-opacity:.95;}
+.btn i,.toolbar .btn i{display:inline-flex;align-items:center;}
+i>svg.svg-inline--fa{vertical-align:-.125em;}
+#themeBtn{min-width:36px;}
 
 /* ══ DESIGN v2 — navy & gold (matches Music Theory Basic Training) ══════════
    Light mode only in this pass. Tokens mirror the theory app. */
@@ -347,7 +390,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 /* Bootstrap theming */
 .btn{--bs-btn-font-family:'Lato',sans-serif;--bs-btn-font-weight:700;--bs-btn-border-radius:10px;}
 .btn-primary{--bs-btn-color:#fff;--bs-btn-bg:var(--navy);--bs-btn-border-color:var(--navy);--bs-btn-hover-color:#fff;--bs-btn-hover-bg:var(--navy2);--bs-btn-hover-border-color:var(--navy2);--bs-btn-active-bg:var(--navy2);--bs-btn-active-border-color:var(--navy2);--bs-btn-disabled-bg:var(--navy);--bs-btn-disabled-border-color:var(--navy);}
-.btn-outline-primary{--bs-btn-color:var(--navy);--bs-btn-border-color:var(--navy);--bs-btn-hover-bg:var(--navy);--bs-btn-hover-border-color:var(--navy);--bs-btn-hover-color:#fff;--bs-btn-active-bg:var(--navy);--bs-btn-active-border-color:var(--navy);}
+.btn-outline-primary{--bs-btn-color:var(--head);--bs-btn-border-color:var(--head);--bs-btn-hover-bg:var(--navy);--bs-btn-hover-border-color:var(--head);--bs-btn-hover-color:#fff;--bs-btn-active-bg:var(--navy);--bs-btn-active-border-color:var(--head);}
 .btn-outline-secondary{--bs-btn-color:var(--ink);--bs-btn-border-color:var(--line);--bs-btn-hover-bg:var(--panel);--bs-btn-hover-color:var(--ink);--bs-btn-hover-border-color:var(--navy2);}
 .form-select,.form-control{border-radius:10px;border-color:var(--line);}
 .modal-content{border-radius:14px!important;}
@@ -374,23 +417,23 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 .toolbar #btnSaveDrive{background:var(--gold)!important;color:var(--navy)!important;border-color:var(--gold)!important;}
 .toolbar #btnSaveDrive:hover{background:#fcc878!important;}
 .toolbar #btnSaveDrive i{color:var(--navy)!important;}
-.toolbar .btn-roster.active{background:#fff!important;color:var(--navy)!important;border-color:#fff!important;}
+.toolbar .btn-roster.active{background:#ffffff!important;color:var(--navy)!important;border-color:#ffffff!important;}
 .toolbar .btn-roster.active i{color:var(--navy)!important;}
 .drive-status{color:#e9eef3;}
 .sdot{background:#9fb2c2;} .sdot.ok{background:#4ade80;} .sdot.busy{background:var(--gold);}
 
 /* Assignment + student bars */
-.asg-bar{background:var(--rose);border-bottom:1px solid #f0d9a8;padding:9px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.asg-bar label{font-size:13px;font-weight:900;color:var(--navy);margin:0;white-space:nowrap;text-transform:uppercase;letter-spacing:.05em;}
+.asg-bar{background:var(--rose);border-bottom:1px solid var(--roseline);padding:9px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.asg-bar label{font-size:13px;font-weight:900;color:var(--head);margin:0;white-space:nowrap;text-transform:uppercase;letter-spacing:.05em;}
 .asg-bar>i{color:var(--goldd);font-size:15px;}
-.asg-bar #assessmentName{font-size:14px;font-weight:700;color:var(--navy);border:1px solid #e3c685;border-radius:10px;padding:6px 12px;background:#fff;width:300px;max-width:100%;cursor:pointer;}
+.asg-bar #assessmentName{font-size:14px;font-weight:700;color:var(--head);border:1px solid var(--roseline);border-radius:10px;padding:6px 12px;background:var(--surface);width:300px;max-width:100%;cursor:pointer;}
 .asg-bar .btn{min-height:36px;font-size:13px;}
-#asgTemplateLabel{color:var(--navy)!important;}
+#asgTemplateLabel{color:var(--head)!important;}
 .student-bar{background:var(--bg);border-bottom:1px solid var(--line);padding:10px 18px;}
-.student-bar label{font-size:12px;font-weight:900;color:var(--navy);text-transform:uppercase;letter-spacing:.05em;}
-.student-bar input,.student-bar select,.sb-search-wrap input.sb-search{font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;}
+.student-bar label{font-size:12px;font-weight:900;color:var(--head);text-transform:uppercase;letter-spacing:.05em;}
+.student-bar input,.student-bar select,.sb-search-wrap input.sb-search{font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface);}
 .student-bar input:focus,.student-bar select:focus,.sb-search-wrap input.sb-search:focus{border-color:var(--sel);box-shadow:none;}
-.sb-search-wrap input.sb-search.filled{background:var(--rose);border-color:var(--goldd);color:var(--navy);}
+.sb-search-wrap input.sb-search.filled{background:var(--rose);border-color:var(--goldd);color:var(--head);}
 .sb-student-chip{background:var(--okbg);border-color:var(--ok);color:var(--ink);}
 #customFieldsBar{background:var(--panel)!important;border-bottom:1px solid var(--line)!important;}
 
@@ -401,30 +444,30 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 .sec-head{background:var(--navy);padding:11px 16px;}
 .sec-head i{color:var(--gold);}
 .sec-head span{font-size:14px;font-weight:900;letter-spacing:.06em;}
-.sec-sub{background:var(--rose);border-bottom:1px solid #f0d9a8;color:var(--navy);font-weight:900;padding:6px 16px;}
+.sec-sub{background:var(--rose);border-bottom:1px solid var(--roseline);color:var(--head);font-weight:900;padding:6px 16px;}
 .a-row{border-bottom:1px solid var(--line);}
-.a-row:hover{background:#fff;}
+.a-row:hover{background:var(--surface);}
 .row-lbl{color:var(--ink);font-size:14px;border-right:1px solid var(--line);}
-.row-cmt input{border:1px solid var(--line);border-radius:8px;background:#fff;}
-.row-cmt input:focus,.chord-inp:focus{border-color:var(--sel);background:#fff;}
-.sb{border:2px solid var(--line);background:#fff;color:var(--soft);}
+.row-cmt input{border:1px solid var(--line);border-radius:8px;background:var(--surface);}
+.row-cmt input:focus,.chord-inp:focus{border-color:var(--sel);background:var(--surface);}
+.sb{border:2px solid var(--line);background:var(--surface);color:var(--soft);}
 .sb:focus-visible{outline:3px solid var(--sel);outline-offset:2px;}
-.summary h5{color:var(--navy);font-weight:900;font-size:12px;}
-.stat-box{background:#fff;border:1px solid var(--line);border-radius:12px;}
+.summary h5{color:var(--head);font-weight:900;font-size:12px;}
+.stat-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;}
 .prog-wrap{background:var(--line);}
 
 /* Roster sidebar */
 .roster-sidebar{background:var(--bg);border-left:1px solid var(--line);}
 .roster-header{background:var(--navy);border-bottom:3px solid var(--gold);padding:12px 14px;}
 .roster-selectors{background:var(--panel);border-bottom:1px solid var(--line);}
-.roster-selectors select{border:1px solid var(--line);border-radius:8px;background:#fff;}
+.roster-selectors select{border:1px solid var(--line);border-radius:8px;background:var(--surface);}
 .roster-student{border-bottom:1px solid var(--line);}
 .roster-student:hover{background:var(--panel);}
 .roster-student.active{background:var(--okbg);border-left:4px solid var(--ok);}
 .roster-student.active-current{background:var(--rose);border-left:4px solid var(--gold);}
-.rs-name{color:var(--navy);font-size:13px;}
+.rs-name{color:var(--head);font-size:13px;}
 .rs-done{background:var(--okbg);color:var(--ok);} .rs-avg{color:var(--ok);}
-.rs-partial{background:var(--rose);color:#8a5a00;}
+.rs-partial{background:var(--rose);color:var(--warntext);}
 .roster-footer{background:var(--panel);border-top:1px solid var(--line);}
 
 /* Modals, toast, misc share the palette via tokens above */
@@ -448,13 +491,13 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 <body>
 
 <!-- CONFIG BANNER -->
-<div id="configBanner" style="display:none;background:#e8f4fd;border-bottom:2px solid #90caf9;padding:8px 18px;font-size:13px;align-items:center;gap:10px;flex-wrap:wrap;">
-  <i class="fab fa-google" style="color:#1a73e8;font-size:15px;"></i>
-  <span style="color:#1a5276;">Sign in with your school Google account to enable Drive sync, shared sheet access, and email reports.</span>
+<div id="configBanner" style="display:none;background:var(--infobg);border-bottom:2px solid var(--infoline);padding:8px 18px;font-size:13px;align-items:center;gap:10px;flex-wrap:wrap;">
+  <i class="fab fa-google" style="color:var(--sel);font-size:15px;"></i>
+  <span style="color:var(--infotext);">Sign in with your school Google account to enable Drive sync, shared sheet access, and email reports.</span>
   <button class="btn btn-sm" onclick="signIn()" style="background:#1a73e8;color:white;padding:3px 12px;font-size:12px;border-radius:6px;">
     <i class="fab fa-google" style="margin-right:4px;"></i>Sign in
   </button>
-  <button onclick="document.getElementById('configBanner').style.display='none'" style="background:none;border:none;color:#aaa;font-size:16px;cursor:pointer;margin-left:auto;line-height:1;">×</button>
+  <button onclick="document.getElementById('configBanner').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;margin-left:auto;line-height:1;">×</button>
 </div>
 
 <!-- HEADER -->
@@ -468,13 +511,16 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
     </div>
   </div>
   <div class="header-right">
-    <span id="userBadge" style="font-size:12px;background:rgba(255,255,255,.12);padding:4px 11px;border-radius:12px;color:#ddd;display:none;">
+    <span id="userBadge" style="font-size:12px;background:rgba(255,255,255,.12);padding:4px 11px;border-radius:12px;color:var(--faint);display:none;">
       <i class="fas fa-circle-user" style="margin-right:4px;color:var(--accent);"></i>
       <span id="userEmail"></span>
     </span>
-    <span id="saveBadge" style="font-size:11px;background:rgba(255,255,255,.1);padding:3px 9px;border-radius:12px;color:#aaa;display:none;">
+    <span id="saveBadge" style="font-size:11px;background:rgba(255,255,255,.1);padding:3px 9px;border-radius:12px;color:var(--muted);display:none;">
       <i class="fas fa-circle-dot" style="color:#27ae60;font-size:9px;margin-right:3px;"></i>Saved
     </span>
+    <button id="themeBtn" class="btn btn-sm" onclick="cycleTheme()" title="Theme: auto / light / dark">
+      <i id="themeIcon" class="fas fa-circle-half-stroke"></i> <span id="themeLbl">Auto</span>
+    </button>
     <button id="settingsBtn" class="btn btn-sm" style="background:rgba(255,255,255,.12);color:white;border:1px solid rgba(255,255,255,.2);font-size:12px;" onclick="openSettings()">
       <i class="fas fa-sliders"></i> Settings
     </button>
@@ -492,7 +538,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
   <button class="btn btn-outline-secondary" onclick="newAssessment()"><i class="fas fa-plus"></i> New</button>
   <button class="btn btn-outline-secondary" onclick="clearForm()"><i class="fas fa-rotate-left"></i> Reset</button>
   <button class="btn btn-outline-secondary" onclick="openHistory()"><i class="fas fa-clock-rotate-left"></i> History</button>
-  <button class="btn btn-outline-secondary" onclick="openTemplatePicker()" id="btnTemplates" style="color:#7b1fa2;border-color:#ba68c8;">
+  <button class="btn btn-outline-secondary" onclick="openTemplatePicker()" id="btnTemplates" style="color:var(--purple);border-color:#ba68c8;">
     <i class="fas fa-layer-group"></i> Templates
   </button>
   <button class="btn btn-outline-primary" onclick="exportCSV()"><i class="fas fa-file-csv"></i> Export CSV</button>
@@ -512,13 +558,13 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
   <div class="drive-status">
     <span class="sdot" id="statusDot"></span>
     <span id="statusText">Not connected</span>
-    <span id="syncBadge" style="display:none;font-size:11px;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:10px;padding:2px 8px;margin-left:4px;">
+    <span id="syncBadge" style="display:none;font-size:11px;background:var(--warnbg);color:var(--warntext);border:1px solid var(--warnline);border-radius:10px;padding:2px 8px;margin-left:4px;">
       <i class="fas fa-clock" style="font-size:10px;"></i> <span id="syncBadgeText">Pending sync</span>
     </span>
-    <span id="syncingBadge" style="display:none;font-size:11px;background:#e8f4fd;color:#1a5276;border:1px solid #85c1e9;border-radius:10px;padding:2px 8px;margin-left:4px;">
+    <span id="syncingBadge" style="display:none;font-size:11px;background:var(--infobg);color:var(--infotext);border:1px solid var(--infoline);border-radius:10px;padding:2px 8px;margin-left:4px;">
       <i class="fas fa-rotate fa-spin" style="font-size:10px;"></i> Syncing…
     </span>
-    <span id="offlineBadge" style="display:none;font-size:11px;background:#fde;color:#c0392b;border:1px solid #e74c3c;border-radius:10px;padding:2px 8px;margin-left:4px;">
+    <span id="offlineBadge" style="display:none;font-size:11px;background:var(--badbg);color:var(--badtext);border:1px solid #e74c3c;border-radius:10px;padding:2px 8px;margin-left:4px;">
       <i class="fas fa-wifi-slash" style="font-size:10px;"></i> Offline
     </span>
   </div>
@@ -535,15 +581,15 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
   <input type="text" id="assessmentName" readonly placeholder="Choose or create an assignment…"
     onclick="openAssignmentModal()" />
   <button class="btn btn-sm btn-primary" onclick="openAssignmentModal()"><i class="fas fa-list-check"></i> Choose / New</button>
-  <span id="asgTemplateLabel" style="font-size:12px;color:#7b1fa2;font-weight:700;"></span>
-  <span id="sheetTabHint" style="font-size:11px;color:#aaa;"></span>
-  <span id="sharedSheetBadge" style="display:none;font-size:11px;background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;border-radius:10px;padding:2px 9px;margin-left:4px;">
+  <span id="asgTemplateLabel" style="font-size:12px;color:var(--purple);font-weight:700;"></span>
+  <span id="sheetTabHint" style="font-size:11px;color:var(--muted);"></span>
+  <span id="sharedSheetBadge" style="display:none;font-size:11px;background:var(--okbg);color:var(--oktext);border:1px solid var(--okline);border-radius:10px;padding:2px 9px;margin-left:4px;">
     <i class="fas fa-table" style="font-size:9px;margin-right:3px;"></i>Shared sheet active
   </span>
 </div>
 
 <!-- CUSTOM FIELDS BAR — rendered dynamically from config.customFields -->
-<div id="customFieldsBar" style="display:none;background:#f8f6f2;border-bottom:1px solid #e0e0e0;padding:7px 18px;align-items:center;gap:14px;flex-wrap:wrap;"></div>
+<div id="customFieldsBar" style="display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:7px 18px;align-items:center;gap:14px;flex-wrap:wrap;"></div>
 
 <!-- MAIN + SIDEBAR WRAPPER -->
 <div class="app-body">
@@ -556,15 +602,15 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
     <h5><i class="fas fa-chart-bar" style="color:var(--accent);font-size:13px;"></i> Assessment Summary</h5>
     <div class="stat-grid" id="statGrid"></div>
     <div style="margin-top:11px;">
-      <div style="font-size:11px;color:#888;margin-bottom:4px;">Score distribution</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Score distribution</div>
       <div class="prog-wrap" id="progBar"></div>
       <div id="progLegend" style="display:flex;gap:11px;flex-wrap:wrap;margin-top:5px;"></div>
     </div>
     <div style="margin-top:11px;">
-      <label style="font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:4px;">
-        <i class="fas fa-comment-dots" style="color:#bbb;margin-right:4px;"></i>Overall Comments
+      <label style="font-size:12px;font-weight:600;color:var(--soft);display:block;margin-bottom:4px;">
+        <i class="fas fa-comment-dots" style="color:var(--faint);margin-right:4px;"></i>Overall Comments
       </label>
-      <textarea id="overallComments" rows="3" style="width:100%;font-size:13px;border:1px solid #ddd;border-radius:8px;padding:7px;resize:vertical;outline:none;" placeholder="General feedback and observations..." oninput="autoSave()"></textarea>
+      <textarea id="overallComments" rows="3" style="width:100%;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:7px;resize:vertical;outline:none;" placeholder="General feedback and observations..." oninput="autoSave()"></textarea>
     </div>
   </div>
 </div>
@@ -616,7 +662,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
     </div>
     <div class="pin-error" id="pinError"></div>
     <button class="btn btn-outline-secondary w-100" onclick="closePinModal()">Cancel</button>
-    <div style="font-size:11px;color:#bbb;margin-top:10px;">Default PIN: 1234 &nbsp;|&nbsp; Change in Admin → Settings</div>
+    <div style="font-size:11px;color:var(--faint);margin-top:10px;">Default PIN: 1234 &nbsp;|&nbsp; Change in Admin → Settings</div>
   </div>
 </div>
 
@@ -636,7 +682,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
     <div class="admin-tab admin-only-tab" onclick="switchTab('drive')" style="display:none;"><i class="fab fa-google-drive" style="margin-right:5px;"></i>Drive Settings</div>
     <div class="admin-tab admin-only-tab" onclick="switchTab('settings')" style="display:none;"><i class="fas fa-gear" style="margin-right:5px;"></i>Settings</div>
     <div class="admin-tab admin-only-tab" id="setupTab" onclick="switchTab('setup')" style="display:none;">
-      <i class="fas fa-wand-magic-sparkles" style="margin-right:5px;color:#7b1fa2;"></i>New School Setup
+      <i class="fas fa-wand-magic-sparkles" style="margin-right:5px;color:var(--purple);"></i>New School Setup
     </div>
   </div>
 
@@ -645,8 +691,8 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
   <div class="admin-section active" id="tab-sections">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div>
-        <div style="font-size:14px;font-weight:700;color:var(--dk);">Assessment Sections &amp; Items</div>
-        <div style="font-size:12px;color:#888;">Drag rows to reorder. Check "Editable" for fields where students write a name.</div>
+        <div style="font-size:14px;font-weight:700;color:var(--head);">Assessment Sections &amp; Items</div>
+        <div style="font-size:12px;color:var(--muted);">Drag rows to reorder. Check "Editable" for fields where students write a name.</div>
       </div>
       <button class="btn btn-sm btn-success" onclick="addSection()"><i class="fas fa-plus"></i> Add Section</button>
     </div>
@@ -657,12 +703,12 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
     </div>
 
     <hr style="margin:18px 0;"/>
-    <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:4px;">Custom Form Fields</div>
-    <div style="font-size:12px;color:#888;margin-bottom:10px;">Add free-text fields that appear above the scoring rubric — e.g. "Title of Song/Solo", "Composer", "Instrument". Values are saved to the shared sheet and included in email reports.</div>
+    <div style="font-size:14px;font-weight:700;color:var(--head);margin-bottom:4px;">Custom Form Fields</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Add free-text fields that appear above the scoring rubric — e.g. "Title of Song/Solo", "Composer", "Instrument". Values are saved to the shared sheet and included in email reports.</div>
     <div id="customFieldsList" style="margin-bottom:10px;"></div>
     <div style="display:flex;gap:7px;align-items:center;">
       <input type="text" id="newCustomFieldLabel" placeholder="Field label (e.g. Title of Song/Solo)"
-        style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;flex:1;"
+        style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;flex:1;"
         onkeydown="if(event.key==='Enter')addCustomField()"/>
       <button class="btn btn-sm btn-success" onclick="addCustomField()"><i class="fas fa-plus"></i> Add</button>
     </div>
@@ -670,36 +716,36 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 
   <!-- TAB: CLASSES -->
   <div class="admin-section" id="tab-classes">
-    <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:4px;">Course List</div>
-    <div style="font-size:12px;color:#888;margin-bottom:10px;">These appear in the Course dropdown on the assessment form.</div>
+    <div style="font-size:14px;font-weight:700;color:var(--head);margin-bottom:4px;">Course List</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">These appear in the Course dropdown on the assessment form.</div>
     <div id="courseTagsWrap" style="margin-bottom:10px;min-height:36px;"></div>
     <div style="display:flex;gap:7px;align-items:center;margin-bottom:20px;">
-      <input type="text" id="newCourseInput" placeholder="Course name (e.g. Piano)" style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;width:200px;" onkeydown="if(event.key==='Enter')addCourse()"/>
+      <input type="text" id="newCourseInput" placeholder="Course name (e.g. Piano)" style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;width:200px;" onkeydown="if(event.key==='Enter')addCourse()"/>
       <button class="btn btn-sm btn-success" onclick="addCourse()"><i class="fas fa-plus"></i> Add</button>
     </div>
 
-    <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:4px;">Teacher List</div>
-    <div style="font-size:12px;color:#888;margin-bottom:10px;">These appear in the Teacher dropdown on the assessment form.</div>
+    <div style="font-size:14px;font-weight:700;color:var(--head);margin-bottom:4px;">Teacher List</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">These appear in the Teacher dropdown on the assessment form.</div>
     <div id="teacherTagsWrap" style="margin-bottom:10px;min-height:36px;"></div>
     <div style="display:flex;gap:7px;align-items:center;margin-bottom:20px;">
-      <input type="text" id="newTeacherInput" placeholder="Teacher name (e.g. Smith)" style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;width:200px;" onkeydown="if(event.key==='Enter')addTeacher()"/>
+      <input type="text" id="newTeacherInput" placeholder="Teacher name (e.g. Smith)" style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;width:200px;" onkeydown="if(event.key==='Enter')addTeacher()"/>
       <button class="btn btn-sm btn-success" onclick="addTeacher()"><i class="fas fa-plus"></i> Add</button>
     </div>
 
-    <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:4px;">Class List</div>
-    <div style="font-size:12px;color:#888;margin-bottom:10px;">These appear in the Class dropdown on the assessment form.</div>
+    <div style="font-size:14px;font-weight:700;color:var(--head);margin-bottom:4px;">Class List</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">These appear in the Class dropdown on the assessment form.</div>
     <div id="classTagsWrap" style="margin-bottom:10px;min-height:36px;"></div>
     <div style="display:flex;gap:7px;align-items:center;margin-bottom:20px;">
-      <input type="text" id="newClassInput" placeholder="New class code (e.g. 3B)" style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;width:160px;" onkeydown="if(event.key==='Enter')addClassCode()"/>
+      <input type="text" id="newClassInput" placeholder="New class code (e.g. 3B)" style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;width:160px;" onkeydown="if(event.key==='Enter')addClassCode()"/>
       <button class="btn btn-sm btn-success" onclick="addClassCode()"><i class="fas fa-plus"></i> Add</button>
     </div>
 
-    <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:4px;">Student Metadata Fields</div>
-    <div style="font-size:12px;color:#888;margin-bottom:10px;">Customise the fields shown in the student information bar.</div>
+    <div style="font-size:14px;font-weight:700;color:var(--head);margin-bottom:4px;">Student Metadata Fields</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Customise the fields shown in the student information bar.</div>
     <div id="metaFieldsBuilder"></div>
     <div style="display:flex;gap:7px;align-items:center;margin-top:8px;">
-      <input type="text" id="newMetaLabel" placeholder="Field label (e.g. Year Level)" style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;flex:1;"/>
-      <select id="newMetaType" style="font-size:12px;border:1px solid #ccc;border-radius:6px;padding:5px 7px;outline:none;">
+      <input type="text" id="newMetaLabel" placeholder="Field label (e.g. Year Level)" style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;flex:1;"/>
+      <select id="newMetaType" style="font-size:12px;border:1px solid var(--line2);border-radius:6px;padding:5px 7px;outline:none;">
         <option value="text">Text</option>
         <option value="select">Dropdown</option>
         <option value="date">Date</option>
@@ -713,18 +759,18 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 
   <!-- TAB: DRIVE -->
   <div class="admin-section" id="tab-drive">
-    <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:4px;">Google Drive &amp; Sheets Settings</div>
-    <div style="font-size:12px;color:#888;margin-bottom:14px;">Set shared defaults so all teachers save to the same location.</div>
+    <div style="font-size:14px;font-weight:700;color:var(--head);margin-bottom:4px;">Google Drive &amp; Sheets Settings</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Set shared defaults so all teachers save to the same location.</div>
     <div class="drive-cfg-row">
-      <label><i class="fas fa-key" style="margin-right:5px;color:#aaa;"></i>OAuth Client ID</label>
-      <span style="font-size:12px;color:#555;background:#f5f5f5;border:1px solid #e0e0e0;border-radius:6px;padding:4px 10px;font-family:monospace;word-break:break-all;">
+      <label><i class="fas fa-key" style="margin-right:5px;color:var(--muted);"></i>OAuth Client ID</label>
+      <span style="font-size:12px;color:var(--soft);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-family:monospace;word-break:break-all;">
         243777315476-f1tiqc8junjf88mnc1msp3odj77map2g.apps.googleusercontent.com
       </span>
       <span style="font-size:11px;color:#27ae60;margin-left:6px;white-space:nowrap;"><i class="fas fa-lock"></i> Hardcoded</span>
     </div>
     <div class="drive-cfg-row">
       <label><i class="fas fa-users" style="margin-right:5px;color:#27ae60;"></i>Student Database</label>
-      <span id="studentCountBadge" style="font-size:12px;color:#555;background:#f0f0f0;border-radius:6px;padding:4px 10px;">
+      <span id="studentCountBadge" style="font-size:12px;color:var(--soft);background:var(--panel);border-radius:6px;padding:4px 10px;">
         Not loaded yet
       </span>
       <button class="btn btn-sm btn-outline-success ms-2" onclick="loadStudentsFromSheet(false)">
@@ -732,11 +778,11 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
       </button>
     </div>
     <div class="drive-cfg-row">
-      <label><i class="fas fa-tag" style="margin-right:5px;color:#aaa;"></i>Default Assessment Name</label>
+      <label><i class="fas fa-tag" style="margin-right:5px;color:var(--muted);"></i>Default Assessment Name</label>
       <input type="text" id="adminAssessmentName" placeholder="e.g. Term 1 Final Assessment"/>
     </div>
     <div class="drive-cfg-row">
-      <label><i class="fas fa-table" style="margin-right:5px;color:#7b1fa2;"></i>Class Tracking Sheet ID</label>
+      <label><i class="fas fa-table" style="margin-right:5px;color:var(--purple);"></i>Class Tracking Sheet ID</label>
       <input type="text" id="adminTrackId" placeholder="Spreadsheet ID from URL..."/>
     </div>
     <div class="drive-cfg-row">
@@ -745,7 +791,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
     </div>
     <div class="drive-cfg-row">
       <label><i class="fas fa-rotate" style="margin-right:5px;color:#27ae60;"></i>Auto-sync interval</label>
-      <select id="adminSyncInterval" style="font-size:13px;border:1px solid #e0e0e0;border-radius:6px;padding:5px 9px;outline:none;">
+      <select id="adminSyncInterval" style="font-size:13px;border:1px solid var(--line);border-radius:6px;padding:5px 9px;outline:none;">
         <option value="30">Every 30 seconds</option>
         <option value="60" selected>Every 60 seconds</option>
         <option value="120">Every 2 minutes</option>
@@ -754,12 +800,12 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
       </select>
     </div>
     <div class="drive-cfg-row">
-      <label><i class="fas fa-cloud-arrow-up" style="margin-right:5px;color:#1a73e8;"></i>Config Sheet ID</label>
+      <label><i class="fas fa-cloud-arrow-up" style="margin-right:5px;color:var(--sel);"></i>Config Sheet ID</label>
       <input type="text" id="adminConfigSheetId" placeholder="Sheet ID where config is stored..."/>
       <button class="btn btn-sm btn-outline-primary ms-2" onclick="pushConfigToSheet()"><i class="fas fa-upload"></i> Push</button>
       <button class="btn btn-sm btn-outline-success ms-1" onclick="pullConfigFromSheet()"><i class="fas fa-download"></i> Pull</button>
     </div>
-    <div style="background:#e8f4fd;border-radius:8px;padding:10px 14px;font-size:12px;color:#1a5276;margin-top:10px;">
+    <div style="background:var(--infobg);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--infotext);margin-top:10px;">
       <i class="fas fa-circle-info" style="margin-right:5px;"></i>
       <strong>Config sync:</strong> "Push" saves current admin settings to a Google Sheet so all teachers load the same configuration. "Pull" loads the latest config from that sheet.
     </div>
@@ -768,23 +814,23 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
     </div>
 
     <hr style="margin:20px 0;"/>
-    <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:4px;"><i class="fas fa-code-branch" style="color:#7b1fa2;margin-right:6px;"></i>Migrate Old Assessment Tabs</div>
-    <div style="font-size:12px;color:#888;margin-bottom:12px;">
+    <div style="font-size:14px;font-weight:700;color:var(--head);margin-bottom:4px;"><i class="fas fa-code-branch" style="color:var(--purple);margin-right:6px;"></i>Migrate Old Assessment Tabs</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
       Reads existing assessment tabs and splits rows by Teacher column into new per-teacher tabs
       (e.g. <code>Final Assessment - Harden</code>, <code>Final Assessment - Wade</code>).
       Original tabs are left intact as backup.
     </div>
-    <div id="migrateStatus" style="font-size:12px;color:#666;margin-bottom:10px;display:none;background:#f8f9fa;border-radius:6px;padding:8px 12px;"></div>
+    <div id="migrateStatus" style="font-size:12px;color:var(--soft);margin-bottom:10px;display:none;background:var(--panel);border-radius:6px;padding:8px 12px;"></div>
     <button class="btn btn-sm" style="background:#7b1fa2;color:white;" onclick="migrateOldTabs()">
       <i class="fas fa-code-branch"></i> Migrate Old Tabs
     </button>
     <hr style="margin:20px 0;"/>
-    <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:4px;"><i class="fas fa-clipboard-list" style="color:#1a73e8;margin-right:6px;"></i>Import Existing Tabs as Assignments</div>
-    <div style="font-size:12px;color:#888;margin-bottom:12px;">
+    <div style="font-size:14px;font-weight:700;color:var(--head);margin-bottom:4px;"><i class="fas fa-clipboard-list" style="color:var(--sel);margin-right:6px;"></i>Import Existing Tabs as Assignments</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
       Turns each existing assessment tab into an assignment (name, teacher and template are read from the tab's first row).
       Tabs are not changed. Tabs whose template or teacher can't be recognised are skipped and listed.
     </div>
-    <div id="importStatus" style="font-size:12px;color:#666;margin-bottom:10px;display:none;background:#f8f9fa;border-radius:6px;padding:8px 12px;"></div>
+    <div id="importStatus" style="font-size:12px;color:var(--soft);margin-bottom:10px;display:none;background:var(--panel);border-radius:6px;padding:8px 12px;"></div>
     <button class="btn btn-sm btn-primary" onclick="importLegacyTabs()"><i class="fas fa-file-import"></i> Import Tabs</button>
   </div>
 
@@ -792,21 +838,21 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
   <div class="admin-section" id="tab-scales">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
       <div>
-        <div style="font-size:14px;font-weight:700;color:var(--dk);">Scoring Scales / Rubrics</div>
-        <div style="font-size:12px;color:#888;margin-bottom:12px;">Define custom scales for different sections or items. Each scale has labelled options with hidden numeric weights for averaging.</div>
+        <div style="font-size:14px;font-weight:700;color:var(--head);">Scoring Scales / Rubrics</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Define custom scales for different sections or items. Each scale has labelled options with hidden numeric weights for averaging.</div>
       </div>
     </div>
 
-    <div style="font-size:13px;font-weight:600;color:var(--dk);margin-bottom:6px;">Default Scale</div>
+    <div style="font-size:13px;font-weight:600;color:var(--head);margin-bottom:6px;">Default Scale</div>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-      <select id="defaultScaleSelect" style="font-size:13px;border:1px solid #ccc;border-radius:7px;padding:6px 10px;outline:none;flex:1;" onchange="config.defaultScaleId=this.value;saveConfig();render();toast('Default scale updated','fas fa-sliders','#7b1fa2');">
+      <select id="defaultScaleSelect" style="font-size:13px;border:1px solid var(--line2);border-radius:7px;padding:6px 10px;outline:none;flex:1;" onchange="config.defaultScaleId=this.value;saveConfig();render();toast('Default scale updated','fas fa-sliders','#7b1fa2');">
       </select>
-      <span style="font-size:12px;color:#888;">Applied to all items unless overridden.</span>
+      <span style="font-size:12px;color:var(--muted);">Applied to all items unless overridden.</span>
     </div>
 
     <hr style="margin:12px 0;"/>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <div style="font-size:13px;font-weight:600;color:var(--dk);">Scale Library</div>
+      <div style="font-size:13px;font-weight:600;color:var(--head);">Scale Library</div>
       <button class="btn btn-sm btn-success" onclick="addNewScale()"><i class="fas fa-plus"></i> New scale</button>
     </div>
     <div id="scalesBuilder"></div>
@@ -816,13 +862,13 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
   <div class="admin-section" id="tab-templates">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
       <div>
-        <div style="font-size:14px;font-weight:700;color:var(--dk);">Assessment Templates</div>
-        <div style="font-size:12px;color:#888;margin-bottom:12px;">Save the current form configuration as a reusable template. Templates include sections, items, scoring scale, assessment name, classes, and teachers.</div>
+        <div style="font-size:14px;font-weight:700;color:var(--head);">Assessment Templates</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Save the current form configuration as a reusable template. Templates include sections, items, scoring scale, assessment name, classes, and teachers.</div>
       </div>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
       <input type="text" id="newTplName" placeholder="Template name (e.g. Guitar 1 Final)..."
-        style="font-size:13px;border:1px solid #ccc;border-radius:7px;padding:6px 11px;outline:none;flex:1;min-width:200px;"
+        style="font-size:13px;border:1px solid var(--line2);border-radius:7px;padding:6px 11px;outline:none;flex:1;min-width:200px;"
         onkeydown="if(event.key==='Enter')saveCurrentAsTemplate()"/>
       <button class="btn btn-success" onclick="saveCurrentAsTemplate()"><i class="fas fa-floppy-disk"></i> Save current as template</button>
     </div>
@@ -831,7 +877,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
       <button class="btn btn-sm btn-outline-primary" onclick="syncTemplatesToSheet()"><i class="fas fa-upload"></i> Push templates to Sheet</button>
       <button class="btn btn-sm btn-outline-success" onclick="pullTemplatesFromSheet()"><i class="fas fa-download"></i> Pull templates from Sheet</button>
     </div>
-    <div style="background:#e8f4fd;border-radius:8px;padding:9px 13px;font-size:12px;color:#1a5276;margin-top:10px;">
+    <div style="background:var(--infobg);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--infotext);margin-top:10px;">
       <i class="fas fa-circle-info" style="margin-right:5px;"></i>
       Templates sync to a <strong>_TEMPLATES</strong> tab in the shared Google Sheet, making them available to all teachers.
     </div>
@@ -839,22 +885,22 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 
   <!-- TAB: SETTINGS -->
   <div class="admin-section" id="tab-settings">
-    <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:14px;">Branding</div>
+    <div style="font-size:14px;font-weight:700;color:var(--head);margin-bottom:14px;">Branding</div>
     <div class="drive-cfg-row">
-      <label><i class="fas fa-heading" style="margin-right:5px;color:#aaa;"></i>App Name</label>
+      <label><i class="fas fa-heading" style="margin-right:5px;color:var(--muted);"></i>App Name</label>
       <input type="text" id="brandingAppName" placeholder="e.g. Music Department Assessment Portal"/>
     </div>
     <div class="drive-cfg-row">
-      <label><i class="fas fa-text-slash" style="margin-right:5px;color:#aaa;"></i>Subtitle</label>
+      <label><i class="fas fa-text-slash" style="margin-right:5px;color:var(--muted);"></i>Subtitle</label>
       <input type="text" id="brandingSubtitle" placeholder="e.g. Assessment Portal"/>
     </div>
     <div class="drive-cfg-row">
-      <label><i class="fas fa-school" style="margin-right:5px;color:#aaa;"></i>School Name</label>
+      <label><i class="fas fa-school" style="margin-right:5px;color:var(--muted);"></i>School Name</label>
       <input type="text" id="brandingSchool" placeholder="e.g. Hanover School"/>
     </div>
     <div class="drive-cfg-row">
-      <label><i class="fas fa-icons" style="margin-right:5px;color:#aaa;"></i>Header Icon</label>
-      <select id="brandingIcon" style="font-size:13px;border:1px solid #e0e0e0;border-radius:6px;padding:5px 9px;outline:none;">
+      <label><i class="fas fa-icons" style="margin-right:5px;color:var(--muted);"></i>Header Icon</label>
+      <select id="brandingIcon" style="font-size:13px;border:1px solid var(--line);border-radius:6px;padding:5px 9px;outline:none;">
         <option value="fas fa-music">🎵 Music (default)</option>
         <option value="fas fa-guitar">🎸 Guitar</option>
         <option value="fas fa-drum">🥁 Drum / Band</option>
@@ -869,14 +915,14 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
       <button class="btn btn-primary" onclick="saveBranding()"><i class="fas fa-check"></i> Apply Branding</button>
     </div>
     <hr style="margin:14px 0;"/>
-    <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:14px;">Admin PIN</div>
+    <div style="font-size:14px;font-weight:700;color:var(--head);margin-bottom:14px;">Admin PIN</div>
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
       <input type="password" id="newPinInput" placeholder="Enter new 4-digit PIN" maxlength="4" style="width:160px;letter-spacing:4px;font-size:16px;text-align:center;"/>
       <button class="btn btn-sm btn-outline-primary" onclick="saveNewPin()"><i class="fas fa-check"></i> Update PIN</button>
     </div>
-    <div style="font-size:12px;color:#888;margin-bottom:14px;">Current PIN is stored locally in your browser only.</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Current PIN is stored locally in your browser only.</div>
     <hr style="margin:14px 0;"/>
-    <div style="font-size:13px;font-weight:600;color:var(--dk);margin-bottom:10px;">Export / Import Config</div>
+    <div style="font-size:13px;font-weight:600;color:var(--head);margin-bottom:10px;">Export / Import Config</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
       <button class="btn btn-sm btn-outline-primary" onclick="exportConfig()"><i class="fas fa-download"></i> Export config JSON</button>
       <label class="btn btn-sm btn-outline-secondary" style="cursor:pointer;margin:0;">
@@ -886,8 +932,8 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
       <button class="btn btn-sm btn-outline-danger" onclick="resetAllConfig()"><i class="fas fa-trash"></i> Reset all config</button>
     </div>
     <hr style="margin:14px 0;"/>
-    <div style="font-size:13px;font-weight:600;color:#7b1fa2;margin-bottom:6px;"><i class="fas fa-wand-magic-sparkles" style="margin-right:6px;"></i>District Setup</div>
-    <div style="font-size:12px;color:#888;margin-bottom:10px;">Configure this app for a new school in the district. Generates a standalone pre-configured HTML file for deployment.</div>
+    <div style="font-size:13px;font-weight:600;color:var(--purple);margin-bottom:6px;"><i class="fas fa-wand-magic-sparkles" style="margin-right:6px;"></i>District Setup</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Configure this app for a new school in the district. Generates a standalone pre-configured HTML file for deployment.</div>
     <button class="btn btn-sm" style="background:#7b1fa2;color:white;" onclick="openSetupWizard()">
       <i class="fas fa-wand-magic-sparkles"></i> New School Setup Wizard
     </button>
@@ -896,12 +942,12 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
   <!-- TAB: SETUP WIZARD -->
   <div class="admin-section" id="tab-setup">
     <!-- Wizard progress bar -->
-    <div id="setupProgress" style="background:#f5f5f5;border:1px solid #e0e0e0;border-radius:10px;padding:12px 16px;display:flex;gap:0;align-items:center;margin-bottom:18px;">
+    <div id="setupProgress" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:flex;gap:0;align-items:center;margin-bottom:18px;">
     </div>
     <!-- Wizard step content -->
     <div id="setupStepContent" style="min-height:320px;"></div>
     <!-- Navigation -->
-    <div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid #f0f0f0;" id="setupNavBar">
+    <div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);" id="setupNavBar">
       <button class="btn btn-outline-secondary" id="setupBtnBack" onclick="setupNav(-1)"><i class="fas fa-arrow-left"></i> Back</button>
       <button class="btn btn-primary" id="setupBtnNext" onclick="setupNav(1)">Next <i class="fas fa-arrow-right"></i></button>
       <button class="btn btn-success" id="setupBtnExport" onclick="runSetupExport()" style="display:none;"><i class="fas fa-download"></i> Generate &amp; Download</button>
@@ -929,7 +975,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 
     <!-- TAB: LOOKUP -->
     <div class="report-section active" id="rtab-lookup">
-      <div style="font-size:13px;color:#555;margin-bottom:12px;">Search your student database to match this assessment to a student record and retrieve their email address.</div>
+      <div style="font-size:13px;color:var(--soft);margin-bottom:12px;">Search your student database to match this assessment to a student record and retrieve their email address.</div>
       <div class="lookup-wrap">
         <i class="fas fa-magnifying-glass search-icon"></i>
         <input type="text" id="studentSearchInput" placeholder="Search by name or class..." oninput="searchStudents(this.value)"/>
@@ -940,12 +986,12 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
           <i class="fas fa-circle-check" style="color:#27ae60;font-size:20px;"></i>
           <div>
             <div class="ss-name" id="ssName"></div>
-            <div class="ss-meta"><i class="fas fa-envelope" style="margin-right:4px;color:#aaa;"></i><span id="ssEmail"></span> &nbsp;·&nbsp; Grade <span id="ssGrade"></span> &nbsp;·&nbsp; <span id="ssClass"></span></div>
+            <div class="ss-meta"><i class="fas fa-envelope" style="margin-right:4px;color:var(--muted);"></i><span id="ssEmail"></span> &nbsp;·&nbsp; Grade <span id="ssGrade"></span> &nbsp;·&nbsp; <span id="ssClass"></span></div>
           </div>
           <button class="btn btn-sm btn-outline-secondary ms-auto" onclick="clearSelectedStudent()"><i class="fas fa-xmark"></i></button>
         </div>
       </div>
-      <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:10px 14px;font-size:12px;color:#795548;margin-bottom:14px;" id="noStudentWarning" style="display:none;">
+      <div style="background:var(--warnbg);border:1px solid var(--warnline);border-radius:8px;padding:10px 14px;font-size:12px;color:#795548;margin-bottom:14px;" id="noStudentWarning" style="display:none;">
         <i class="fas fa-triangle-exclamation" style="margin-right:5px;color:#f9a825;"></i>
         No student selected. You can still preview and send the report — the email address will need to be entered manually on the Send tab.
       </div>
@@ -957,7 +1003,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 
     <!-- TAB: PREVIEW -->
     <div class="report-section" id="rtab-preview">
-      <div style="font-size:13px;color:#555;margin-bottom:12px;">This is the report that will be emailed to the student.</div>
+      <div style="font-size:13px;color:var(--soft);margin-bottom:12px;">This is the report that will be emailed to the student.</div>
       <div class="email-preview">
         <div class="email-preview-body" id="reportPreviewBody"></div>
       </div>
@@ -969,26 +1015,26 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 
     <!-- TAB: SEND -->
     <div class="report-section" id="rtab-send">
-      <div style="font-size:13px;color:#555;margin-bottom:14px;">Review details then send. The email is sent from your signed-in Gmail account via the Gmail API.</div>
+      <div style="font-size:13px;color:var(--soft);margin-bottom:14px;">Review details then send. The email is sent from your signed-in Gmail account via the Gmail API.</div>
 
       <div style="display:none;" id="gmailNotSignedInWarn" >
-        <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:10px 14px;font-size:12px;color:#856404;margin-bottom:14px;">
+        <div style="background:var(--warnbg);border:1px solid var(--warnline);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--warntext);margin-bottom:14px;">
           <i class="fas fa-triangle-exclamation" style="margin-right:5px;"></i>
           <strong>Gmail not authorised.</strong> You need to sign in with Google Drive access first. Click the Drive button in the toolbar.
         </div>
       </div>
 
       <div style="margin-bottom:12px;">
-        <label style="font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:4px;"><i class="fas fa-envelope" style="margin-right:4px;color:#aaa;"></i>To</label>
-        <input type="email" id="sendToEmail" placeholder="student@hanoverstudents.org" style="width:100%;font-size:13px;border:1px solid #ccc;border-radius:7px;padding:7px 10px;outline:none;"/>
+        <label style="font-size:12px;font-weight:600;color:var(--soft);display:block;margin-bottom:4px;"><i class="fas fa-envelope" style="margin-right:4px;color:var(--muted);"></i>To</label>
+        <input type="email" id="sendToEmail" placeholder="student@hanoverstudents.org" style="width:100%;font-size:13px;border:1px solid var(--line2);border-radius:7px;padding:7px 10px;outline:none;"/>
       </div>
       <div style="margin-bottom:12px;">
-        <label style="font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:4px;"><i class="fas fa-envelope-open" style="margin-right:4px;color:#aaa;"></i>Subject</label>
-        <input type="text" id="sendSubject" style="width:100%;font-size:13px;border:1px solid #ccc;border-radius:7px;padding:7px 10px;outline:none;"/>
+        <label style="font-size:12px;font-weight:600;color:var(--soft);display:block;margin-bottom:4px;"><i class="fas fa-envelope-open" style="margin-right:4px;color:var(--muted);"></i>Subject</label>
+        <input type="text" id="sendSubject" style="width:100%;font-size:13px;border:1px solid var(--line2);border-radius:7px;padding:7px 10px;outline:none;"/>
       </div>
       <div style="margin-bottom:14px;">
-        <label style="font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:4px;"><i class="fas fa-comment" style="margin-right:4px;color:#aaa;"></i>Personal note from teacher <span style="color:#aaa;font-weight:400;">(optional)</span></label>
-        <textarea id="sendPersonalNote" rows="3" style="width:100%;font-size:13px;border:1px solid #ccc;border-radius:7px;padding:7px 10px;outline:none;resize:vertical;" placeholder="Add a personal message that will appear at the top of the email..."></textarea>
+        <label style="font-size:12px;font-weight:600;color:var(--soft);display:block;margin-bottom:4px;"><i class="fas fa-comment" style="margin-right:4px;color:var(--muted);"></i>Personal note from teacher <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+        <textarea id="sendPersonalNote" rows="3" style="width:100%;font-size:13px;border:1px solid var(--line2);border-radius:7px;padding:7px 10px;outline:none;resize:vertical;" placeholder="Add a personal message that will appear at the top of the email..."></textarea>
       </div>
       <div style="margin-bottom:14px;">
         <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;">
@@ -1013,33 +1059,33 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 <!-- ══ DRIVE MODAL ════════════════════════════════════════════════ -->
 <div class="overlay" id="driveModal" onclick="if(event.target===this)closeDriveModal()">
 <div class="modal-box">
-  <h4><i class="fab fa-google-drive" style="color:#1a73e8;margin-right:7px;"></i>Google Drive</h4>
+  <h4><i class="fab fa-google-drive" style="color:var(--sel);margin-right:7px;"></i>Google Drive</h4>
   <p class="modal-sub">Connect your Google account to save and load assessments.</p>
   <div id="driveNotSignedIn">
     <div class="drive-opt" onclick="signIn()">
       <i class="fab fa-google" style="color:#ea4335;"></i>
       <div><div class="opt-title">Sign in with Google</div><div class="opt-desc">Use your school Google account (@hanoverstudents.org)</div></div>
     </div>
-    <div style="background:#e8f4fd;border-radius:8px;padding:9px 13px;font-size:12px;color:#1a5276;margin-top:8px;display:flex;align-items:center;gap:8px;">
+    <div style="background:var(--infobg);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--infotext);margin-top:8px;display:flex;align-items:center;gap:8px;">
       <i class="fas fa-circle-info"></i>
       <span>Sign in with your Hanover school account to enable Drive sync, shared sheet access, and email reports.</span>
     </div>
   </div>
   <div id="driveSignedIn" style="display:none;">
-    <div style="background:#e8f5e9;border-radius:9px;padding:9px 13px;display:flex;align-items:center;gap:9px;margin-bottom:12px;font-size:13px;">
+    <div style="background:var(--okbg);border-radius:9px;padding:9px 13px;display:flex;align-items:center;gap:9px;margin-bottom:12px;font-size:13px;">
       <i class="fas fa-circle-check" style="color:#27ae60;font-size:17px;"></i>
-      <div><div style="font-weight:600;" id="signedInName">Signed in</div><div style="font-size:11px;color:#555;" id="signedInEmail"></div></div>
+      <div><div style="font-weight:600;" id="signedInName">Signed in</div><div style="font-size:11px;color:var(--soft);" id="signedInEmail"></div></div>
       <button class="btn btn-sm btn-outline-secondary ms-auto" onclick="signOut()" style="font-size:11px;">Sign out</button>
     </div>
     <div class="drive-opt" onclick="saveToDrive()">
-      <i class="fas fa-floppy-disk" style="color:#1a73e8;"></i>
+      <i class="fas fa-floppy-disk" style="color:var(--sel);"></i>
       <div><div class="opt-title">Save to shared sheet</div><div class="opt-desc">Write this assessment to the shared class Google Sheet</div></div>
     </div>
     <div class="drive-opt" onclick="loadFromDriveDialog()">
       <i class="fas fa-folder-open" style="color:#fbbc04;"></i>
       <div><div class="opt-title">Load from shared sheet</div><div class="opt-desc">Browse assessments saved in the shared sheet by tab</div></div>
     </div>
-    <div style="background:#e8f4fd;border-radius:8px;padding:9px 13px;font-size:12px;color:#1a5276;margin-top:8px;display:flex;align-items:center;gap:8px;">
+    <div style="background:var(--infobg);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--infotext);margin-top:8px;display:flex;align-items:center;gap:8px;">
       <i class="fas fa-circle-info"></i>
       <span>Each <strong>Assessment Name</strong> in the bar above becomes a separate tab. Set the shared Sheet ID in Admin → Drive Settings.</span>
     </div>
@@ -1083,7 +1129,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 <!-- ══ TEMPLATE PICKER MODAL (toolbar button) ═════════════════════ -->
 <div class="overlay" id="templatePickerModal" onclick="if(event.target===this)closeTemplatePicker()">
   <div class="modal-box" style="max-width:540px;">
-    <h4><i class="fas fa-layer-group" style="color:#7b1fa2;margin-right:8px;"></i>Load Template</h4>
+    <h4><i class="fas fa-layer-group" style="color:var(--purple);margin-right:8px;"></i>Load Template</h4>
     <p class="modal-sub">Select a template to apply to the current form. Student scores will not be affected.</p>
     <div id="tplPickerList"></div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
@@ -1108,12 +1154,12 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body" style="padding:16px 20px;">
-        <div id="asgPrompt" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:12px;">
+        <div id="asgPrompt" style="display:none;background:var(--warnbg);border:1px solid var(--warnline);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:12px;">
           Choose or create an assignment to save this student's scores.
         </div>
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
           <select id="asgTeacherFilter" class="form-select form-select-sm" style="width:auto;" onchange="renderAssignmentList()"></select>
-          <label style="font-size:12px;color:#666;display:flex;gap:5px;align-items:center;margin:0;">
+          <label style="font-size:12px;color:var(--soft);display:flex;gap:5px;align-items:center;margin:0;">
             <input type="checkbox" id="asgShowArchived" onchange="renderAssignmentList()"> Show archived
           </label>
         </div>
@@ -1126,7 +1172,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
           <select id="asgNewTeacher" class="form-select" style="flex:1;min-width:150px;"></select>
           <select id="asgNewTemplate" class="form-select" style="flex:2;min-width:200px;"></select>
         </div>
-        <div style="font-size:11px;color:#888;margin-bottom:8px;">The template is copied into the assignment, so later template edits never change existing scores. Creates a tab named “Name - Teacher”.</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">The template is copied into the assignment, so later template edits never change existing scores. Creates a tab named “Name - Teacher”.</div>
         <div id="asgError" style="font-size:12px;color:#e74c3c;min-height:16px;"></div>
       </div>
       <div class="modal-footer" style="border:none;padding:6px 16px 16px;gap:8px;">
@@ -1147,7 +1193,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
           <span id="confirmModalTitleText"></span>
         </h5>
       </div>
-      <div class="modal-body" style="padding:18px 20px;font-size:14px;color:#444;" id="confirmModalBody"></div>
+      <div class="modal-body" style="padding:18px 20px;font-size:14px;color:var(--ink);" id="confirmModalBody"></div>
       <div class="modal-footer" style="border:none;padding:10px 16px 16px;gap:8px;">
         <button type="button" class="btn btn-outline-secondary" id="confirmModalCancel" data-bs-dismiss="modal" style="border-radius:8px;font-size:13px;">Cancel</button>
         <button type="button" class="btn" id="confirmModalOk" style="border-radius:8px;font-size:13px;font-weight:600;">Confirm</button>
@@ -1364,7 +1410,7 @@ function applyBranding(){
   document.title = name;
   // Startup modal
   const stEl = document.querySelector('.startup-hero h3'); if(stEl) stEl.textContent = name;
-  const stIcEl = document.querySelector('.startup-hero i.fas,i.fab'); if(stIcEl) stIcEl.className = icon+' startup-icon';
+  const stIcEl = document.querySelector('.startup-hero i'); if(stIcEl) stIcEl.className = icon+' startup-icon';
 }
 
 /* ═══ STATE ════════════════════════════════════════════════════ */
@@ -1408,10 +1454,10 @@ function renderLegend(){
       return `<span class="lpill" style="background:${bg};color:${col};">${esc(opt.short)} — ${esc(opt.label)}</span>`;
     }).join('');
     const label = multiScale
-      ? `<span style="font-size:11px;color:#888;margin-right:4px;white-space:nowrap;">${esc(scale.name)}:</span>`
-      : `<span style="font-size:11px;color:#888;margin-right:4px;">Score:</span>`;
+      ? `<span style="font-size:11px;color:var(--muted);margin-right:4px;white-space:nowrap;">${esc(scale.name)}:</span>`
+      : `<span style="font-size:11px;color:var(--muted);margin-right:4px;">Score:</span>`;
     const sep = (si < usedScales.length-1)
-      ? '<span style="display:inline-block;width:1px;background:#ddd;height:16px;margin:0 10px;vertical-align:middle;"></span>'
+      ? '<span style="display:inline-block;width:1px;background:var(--line);height:16px;margin:0 10px;vertical-align:middle;"></span>'
       : '';
     return `<span style="display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;">${label}${pills}</span>${sep}`;
   }).join('');
@@ -1422,7 +1468,7 @@ function renderStudentBar(){
   bar.innerHTML = config.metaFields.map(f=>{
     // Student name field gets the live-search widget
     if(f.id === 'studentName'){
-      return `<label><i class="fas fa-user-magnifying-glass" style="color:#bbb;margin-right:4px;font-size:11px;"></i>Student</label>
+      return `<label><i class="fas fa-user-magnifying-glass" style="color:var(--faint);margin-right:4px;font-size:11px;"></i>Student</label>
         <div style="position:relative;display:inline-block;" id="sbWrap">
           <div class="sb-search-wrap" id="sbSearchWrap">
             <input type="text" id="sbInput" class="sb-search" placeholder="Search student…"
@@ -1440,13 +1486,13 @@ function renderStudentBar(){
     if(f.id === 'courseSelect'){
       const opts = (config.courses||[]).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
       const input = `<select id="courseSelect" onchange="autoSave()" style="width:${f.width||'170px'}"><option value="">Select course...</option>${opts}</select>`;
-      return `<label><i class="fas fa-book-open-reader" style="color:#bbb;margin-right:4px;font-size:11px;"></i>${esc(f.label)}</label>${input}`;
+      return `<label><i class="fas fa-book-open-reader" style="color:var(--faint);margin-right:4px;font-size:11px;"></i>${esc(f.label)}</label>${input}`;
     }
     // Teacher field — dropdown from config.teachers list
     if(f.id === 'teacherName'){
       const opts = (config.teachers||[]).map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
       const input = `<select id="teacherName" onchange="autoSave();updateSharedSheetBadge();" style="width:${f.width||'140px'}"><option value="">Select teacher...</option>${opts}</select>`;
-      return `<label><i class="fas fa-chalkboard-teacher" style="color:#bbb;margin-right:4px;font-size:11px;"></i>${esc(f.label)}</label>${input}`;
+      return `<label><i class="fas fa-chalkboard-teacher" style="color:var(--faint);margin-right:4px;font-size:11px;"></i>${esc(f.label)}</label>${input}`;
     }
     // Class field — populated from USERS data if available, otherwise config.classes
     if(f.type==='select' && f.id==='classSelect'){
@@ -1456,7 +1502,7 @@ function renderStudentBar(){
         : config.classes;
       const opts = uniqueClasses.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
       const input = `<select id="${f.id}" onchange="autoSave()" style="width:${f.width||'200px'}"><option value="">Select class...</option>${opts}</select>`;
-      return `<label><i class="fas fa-users" style="color:#bbb;margin-right:4px;font-size:11px;"></i>${esc(f.label)}</label>${input}`;
+      return `<label><i class="fas fa-users" style="color:var(--faint);margin-right:4px;font-size:11px;"></i>${esc(f.label)}</label>${input}`;
     }
     // Remaining field types: date and text
     let input='';
@@ -1466,7 +1512,7 @@ function renderStudentBar(){
       input=`<input type="text" id="${f.id}" placeholder="${f.placeholder||''}" oninput="autoSave()" style="width:${f.width||'160px'}"/>`;
     }
     const icon = 'fa-tag';
-    return `<label><i class="fas ${icon}" style="color:#bbb;margin-right:4px;font-size:11px;"></i>${esc(f.label)}</label>${input}`;
+    return `<label><i class="fas ${icon}" style="color:var(--faint);margin-right:4px;font-size:11px;"></i>${esc(f.label)}</label>${input}`;
   }).join('');
   const d=document.getElementById('assessDate');
   if(d) d.value=new Date().toISOString().split('T')[0];
@@ -1527,7 +1573,7 @@ function renderSbDropdown(query){
         <div class="sb-drop-name">${hlMatch(s.name,q)}</div>
         <div class="sb-drop-meta">${esc(s.cls)} &nbsp;·&nbsp; Grade ${s.grade}</div>
       </div>
-      <i class="fas fa-chevron-right" style="color:#ddd;font-size:10px;"></i>
+      <i class="fas fa-chevron-right" style="color:var(--faint);font-size:10px;"></i>
     </div>`).join('');
   dd.classList.add('open');
 }
@@ -1540,7 +1586,7 @@ function closeSbDropdown(){
 function hlMatch(text, q){
   const idx = text.toLowerCase().indexOf(q);
   if(idx<0) return esc(text);
-  return esc(text.slice(0,idx))+'<strong style="color:var(--dk)">'+esc(text.slice(idx,idx+q.length))+'</strong>'+esc(text.slice(idx+q.length));
+  return esc(text.slice(0,idx))+'<strong style="color:var(--head)">'+esc(text.slice(idx,idx+q.length))+'</strong>'+esc(text.slice(idx+q.length));
 }
 
 function selectStudentFromBar(idx){
@@ -1596,10 +1642,10 @@ function clearStudentSelection(){
 
 
 function subColor(color){
-  if(color==='blue') return 'background:#e8f3fd;color:#1a5276;';
-  if(color==='amber') return 'background:#fdf3e3;color:#784212;';
-  if(color==='green') return 'background:#e8f8f5;color:#145a32;';
-  if(color==='purple') return 'background:#f3eeff;color:#4a235a;';
+  if(color==='blue') return 'background:var(--sub-blue-bg);color:var(--sub-blue-fg);';
+  if(color==='amber') return 'background:var(--sub-amber-bg);color:var(--sub-amber-fg);';
+  if(color==='green') return 'background:var(--sub-green-bg);color:var(--sub-green-fg);';
+  if(color==='purple') return 'background:var(--sub-purple-bg);color:var(--sub-purple-fg);';
   return '';
 }
 
@@ -1634,7 +1680,7 @@ function renderAssessment(){
     }).join('');
     // Show the section's scale name if it differs from global default
     const secScale = sec.scaleId ? config.scales.find(s=>s.id===sec.scaleId) : null;
-    const scaleBadge = secScale ? `<span style="font-size:10px;background:rgba(255,255,255,.12);color:#ddd;border-radius:10px;padding:1px 8px;margin-left:8px;">${esc(secScale.name)}</span>` : '';
+    const scaleBadge = secScale ? `<span style="font-size:10px;background:rgba(255,255,255,.12);color:var(--faint);border-radius:10px;padding:1px 8px;margin-left:8px;">${esc(secScale.name)}</span>` : '';
     return `<div class="sec-card">
       <div class="sec-head"><i class="${sec.icon||'fas fa-music'}"></i><span>${esc(sec.title)}</span>${scaleBadge}</div>
       ${subsHTML}
@@ -1699,7 +1745,7 @@ function updateSummary(){
 
   document.getElementById('statGrid').innerHTML=`
     <div class="stat-box"><div class="stat-num" style="color:var(--accent)">${assessed}/${all.length}</div><div class="stat-lbl">Assessed</div></div>
-    <div class="stat-box"><div class="stat-num" style="color:#1a73e8">${avg}</div><div class="stat-lbl">Avg Score</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--sel)">${avg}</div><div class="stat-lbl">Avg Score</div></div>
     <div class="stat-box"><div class="stat-num" style="color:#27ae60">${pct}%</div><div class="stat-lbl">Proficient+</div></div>
   `;
   const colors=['#27ae60','#2980b9','#f39c12','#e74c3c','#95a5a6'];
@@ -1712,7 +1758,7 @@ function updateSummary(){
         const cnt = numericScores.filter(v=>Math.round(v)===Math.round(opt.value)).length;
         return `<div class="pseg" style="width:${Math.round((cnt/tot)*100)}%;background:${colors[i]||'#ccc'};"></div>`;
       }).join('')
-    : '<div class="pseg" style="width:100%;background:#eee;"></div>';
+    : '<div class="pseg" style="width:100%;background:var(--panel);"></div>';
   document.getElementById('progLegend').innerHTML = tot
     ? numOpts.map((opt,i)=>{
         const cnt = numericScores.filter(v=>Math.round(v)===Math.round(opt.value)).length;
@@ -2012,7 +2058,7 @@ function newAssessment(){
 function openHistory(){
   const keys=JSON.parse(ls.get('hist_keys')||'[]');
   const list=document.getElementById('histList');
-  if(!keys.length){list.innerHTML='<em style="color:#aaa;font-size:13px;">No saved assessments yet.</em>';}
+  if(!keys.length){list.innerHTML='<em style="color:var(--muted);font-size:13px;">No saved assessments yet.</em>';}
   else{
     list.innerHTML=keys.map(k=>{
       try{
@@ -2071,16 +2117,16 @@ function _promptTemplateForHistory(key, d){
             <div class="tpl-name">${esc(tpl.name)}</div>
             <div class="tpl-meta">${tpl.sections.length} section${tpl.sections.length!==1?'s':''} &nbsp;·&nbsp; ${tpl.sections.reduce((a,s)=>a+s.subsections.reduce((b,ss)=>b+ss.items.length,0),0)} items</div>
           </div>
-          <i class="fas fa-chevron-right" style="color:#ccc;margin-left:auto;font-size:12px;"></i>
+          <i class="fas fa-chevron-right" style="color:var(--faint);margin-left:auto;font-size:12px;"></i>
         </div>`).join('')
     : '<div class="tpl-empty"><i class="fas fa-layer-group"></i>No templates saved yet. Go to Admin → Templates to create one.</div>';
 
   wrap.innerHTML = `
     <div style="margin-bottom:12px;">
-      <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:4px;">
+      <div style="font-size:14px;font-weight:700;color:var(--head);margin-bottom:4px;">
         <i class="fas fa-triangle-exclamation" style="color:#f39c12;margin-right:6px;"></i>Select a template
       </div>
-      <div style="font-size:12px;color:#888;">
+      <div style="font-size:12px;color:var(--muted);">
         This saved assessment was created before templates were tracked.
         Choose which template to use for <strong>${esc(student)}</strong>'s scores:
       </div>
@@ -2164,7 +2210,7 @@ function clearAllHistory(){
       const keys=JSON.parse(ls.get('hist_keys')||'[]');
       keys.forEach(k=>localStorage.removeItem(k));
       ls.remove('hist_keys');
-      document.getElementById('histList').innerHTML='<em style="color:#aaa;font-size:13px;">No saved assessments yet.</em>';
+      document.getElementById('histList').innerHTML='<em style="color:var(--muted);font-size:13px;">No saved assessments yet.</em>';
       toast('History cleared','fas fa-trash','#e74c3c');
     }
   });
@@ -2408,7 +2454,7 @@ function renderRosterList(students){
       ? '<i class="fas fa-check" style="font-size:10px;"></i>'
       : isPartial
         ? `<span style="font-size:9px;line-height:1;">${scored}/${total}</span>`
-        : '<i class="fas fa-minus" style="font-size:9px;color:#ccc;"></i>';
+        : '<i class="fas fa-minus" style="font-size:9px;color:var(--faint);"></i>';
 
     const rowClass = isCurrentStudent && isCurrentAssess
       ? 'roster-student active-current'
@@ -2427,7 +2473,7 @@ function renderRosterList(students){
         ${isDone ? `<div class="rs-meta">All ${total} items scored</div>`
           : isPartial ? `<div class="rs-meta">${scored} of ${total} scored</div>`
           : hasRow ? `<div class="rs-meta">Started — no scores yet</div>`
-          : `<div class="rs-meta" style="color:#ccc;">Not started</div>`}
+          : `<div class="rs-meta" style="color:var(--faint);">Not started</div>`}
       </div>
       ${avgBadge}
     </div>`;
@@ -2670,11 +2716,11 @@ function renderCustomFieldsBar(){
   bar.style.display='flex';
   bar.innerHTML = fields.map(f=>`
     <div style="display:flex;align-items:center;gap:6px;">
-      <label style="font-size:12px;font-weight:700;color:#555;white-space:nowrap;margin:0;">
-        <i class="fas fa-pen-line" style="color:#bbb;margin-right:4px;font-size:11px;"></i>${esc(f.label)}
+      <label style="font-size:12px;font-weight:700;color:var(--soft);white-space:nowrap;margin:0;">
+        <i class="fas fa-pen-line" style="color:var(--faint);margin-right:4px;font-size:11px;"></i>${esc(f.label)}
       </label>
       <input type="text" id="cf_${f.id}" placeholder="${esc(f.label)}..."
-        style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:3px 9px;outline:none;width:200px;"
+        style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:3px 9px;outline:none;width:200px;"
         oninput="autoSave()"/>
     </div>`).join('');
 }
@@ -2684,13 +2730,13 @@ function renderAdminCustomFields(){
   if(!wrap) return;
   const fields = config.customFields||[];
   if(!fields.length){
-    wrap.innerHTML='<div style="font-size:12px;color:#aaa;margin-bottom:8px;">No custom fields yet.</div>';
+    wrap.innerHTML='<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">No custom fields yet.</div>';
     return;
   }
   wrap.innerHTML = fields.map((f,i)=>`
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;background:#f8f8f8;border-radius:7px;padding:7px 10px;">
-      <i class="fas fa-pen-line" style="color:#aaa;font-size:12px;"></i>
-      <span style="flex:1;font-size:13px;font-weight:600;color:var(--dk);">${esc(f.label)}</span>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;background:var(--panel);border-radius:7px;padding:7px 10px;">
+      <i class="fas fa-pen-line" style="color:var(--muted);font-size:12px;"></i>
+      <span style="flex:1;font-size:13px;font-weight:600;color:var(--head);">${esc(f.label)}</span>
       <button class="btn-icon" onclick="removeCustomField(${i})" title="Remove"><i class="fas fa-trash" style="color:#e74c3c;"></i></button>
     </div>`).join('');
 }
@@ -2749,29 +2795,29 @@ function populateAdminScales(){
       <div class="sec-builder-head">
         <i class="fas fa-sliders" style="color:var(--accent);font-size:13px;"></i>
         <input type="text" value="${esc(scale.name)}" placeholder="Scale name..."
-          ${isBuiltIn?'disabled style="color:#888;"':''}
+          ${isBuiltIn?'disabled style="color:var(--muted);"':''}
           oninput="scaleSetName('${sid}',this.value)"/>
         ${isBuiltIn
-          ? '<span style="font-size:10px;color:#aaa;padding:2px 8px;background:#f0f0f0;border-radius:8px;">Built-in</span>'
+          ? '<span style="font-size:10px;color:var(--muted);padding:2px 8px;background:var(--panel);border-radius:8px;">Built-in</span>'
           : `<button class="btn-icon" style="color:#e74c3c;border-color:#e74c3c;" onclick="deleteScale('${sid}')" title="Delete scale"><i class="fas fa-trash"></i></button>`
         }
       </div>
-      <div style="padding:8px 12px;background:#fafafa;border-radius:0 0 8px 8px;border:1px solid #e8e8e8;border-top:none;">
-        <div style="display:grid;grid-template-columns:1fr 80px 60px 28px;gap:5px;font-size:11px;font-weight:600;color:#aaa;margin-bottom:4px;padding:0 2px;">
+      <div style="padding:8px 12px;background:var(--panel);border-radius:0 0 8px 8px;border:1px solid var(--line);border-top:none;">
+        <div style="display:grid;grid-template-columns:1fr 80px 60px 28px;gap:5px;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px;padding:0 2px;">
           <span>Label</span><span>Short</span><span>Weight</span><span></span>
         </div>
         ${scale.options.map((opt,oi)=>`
           <div style="display:grid;grid-template-columns:1fr 80px 60px 28px;gap:5px;margin-bottom:4px;align-items:center;">
             <input type="text" value="${esc(opt.label)}" placeholder="Label..."
-              style="font-size:12px;border:1px solid #ddd;border-radius:5px;padding:3px 7px;outline:none;"
+              style="font-size:12px;border:1px solid var(--line);border-radius:5px;padding:3px 7px;outline:none;"
               ${isBuiltIn?'disabled':''}
               oninput="scaleSetOpt('${sid}',${oi},'label',this.value)"/>
             <input type="text" value="${esc(opt.short)}" placeholder="Short..."
-              style="font-size:12px;border:1px solid #ddd;border-radius:5px;padding:3px 7px;outline:none;"
+              style="font-size:12px;border:1px solid var(--line);border-radius:5px;padding:3px 7px;outline:none;"
               ${isBuiltIn?'disabled':''}
               oninput="scaleSetOpt('${sid}',${oi},'short',this.value)"/>
             <input type="number" value="${opt.value===null?'':opt.value}" placeholder="N/A"
-              style="font-size:12px;border:1px solid #ddd;border-radius:5px;padding:3px 7px;outline:none;"
+              style="font-size:12px;border:1px solid var(--line);border-radius:5px;padding:3px 7px;outline:none;"
               ${isBuiltIn?'disabled':''}
               title="Numeric weight for averaging. Leave blank for N/A."
               oninput="scaleSetOpt('${sid}',${oi},'value',this.value===''?null:parseFloat(this.value))"/>
@@ -2863,7 +2909,7 @@ function populateAdminSections(){
       <div class="sec-builder-head">
         <i class="${sec.icon||'fas fa-music'}" style="color:var(--accent);font-size:14px;"></i>
         <input type="text" value="${esc(sec.title)}" onchange="config.sections[${si}].title=this.value" placeholder="Section title..."/>
-        <select title="Section scale" style="font-size:11px;border:1px solid #ddd;border-radius:5px;padding:2px 6px;outline:none;color:#555;"
+        <select title="Section scale" style="font-size:11px;border:1px solid var(--line);border-radius:5px;padding:2px 6px;outline:none;color:var(--soft);"
           onchange="config.sections[${si}].scaleId=this.value||undefined">
           <option value="">Default scale</option>
           ${scaleOpts}
@@ -2873,9 +2919,9 @@ function populateAdminSections(){
       <div class="sec-builder-body">
         ${sec.subsections.map((sub,subi)=>`
           <div class="subsec-row">
-            <i class="fas fa-grip-vertical drag-handle" style="font-size:12px;color:#ccc;"></i>
+            <i class="fas fa-grip-vertical drag-handle" style="font-size:12px;color:var(--faint);"></i>
             <input type="text" value="${esc(sub.label)}" onchange="config.sections[${si}].subsections[${subi}].label=this.value" placeholder="Sub-section label..."/>
-            <select onchange="config.sections[${si}].subsections[${subi}].color=this.value" style="font-size:11px;border:1px solid #ddd;border-radius:5px;padding:2px 5px;outline:none;">
+            <select onchange="config.sections[${si}].subsections[${subi}].color=this.value" style="font-size:11px;border:1px solid var(--line);border-radius:5px;padding:2px 5px;outline:none;">
               ${['default','blue','amber','green','purple'].map(c=>`<option value="${c}" ${sub.color===c?'selected':''}>${c}</option>`).join('')}
             </select>
             <button class="btn-icon" onclick="removeSubsection(${si},${subi})" title="Delete sub-section"><i class="fas fa-trash"></i></button>
@@ -2887,7 +2933,7 @@ function populateAdminSections(){
               <div class="item-row" draggable="true" data-sec="${si}" data-sub="${subi}" data-item="${ii}">
                 <i class="fas fa-grip-vertical drag-handle"></i>
                 <input class="item-name" type="text" value="${esc(item.label)}" onchange="config.sections[${si}].subsections[${subi}].items[${ii}].label=this.value"/>
-                <select title="Item scale override" style="font-size:10px;border:1px solid #e0e0e0;border-radius:5px;padding:1px 4px;outline:none;color:#777;max-width:90px;"
+                <select title="Item scale override" style="font-size:10px;border:1px solid var(--line);border-radius:5px;padding:1px 4px;outline:none;color:var(--soft);max-width:90px;"
                   onchange="config.sections[${si}].subsections[${subi}].items[${ii}].scaleId=this.value||undefined">
                   <option value="">Section default</option>
                   ${itemScaleOpts}
@@ -2995,14 +3041,14 @@ function populateAdminClasses(){
   const mf=document.getElementById('metaFieldsBuilder');
   mf.innerHTML=config.metaFields.map((f,i)=>`
     <div class="meta-field-row">
-      <i class="fas fa-grip-vertical" style="color:#ccc;font-size:13px;"></i>
+      <i class="fas fa-grip-vertical" style="color:var(--faint);font-size:13px;"></i>
       <input type="text" value="${esc(f.label)}" onchange="config.metaFields[${i}].label=this.value" placeholder="Label..."/>
-      <select onchange="config.metaFields[${i}].type=this.value" style="font-size:12px;border:1px solid #ddd;border-radius:6px;padding:4px 6px;outline:none;">
+      <select onchange="config.metaFields[${i}].type=this.value" style="font-size:12px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;outline:none;">
         ${['text','select','date'].map(t=>`<option value="${t}" ${f.type===t?'selected':''}>${t}</option>`).join('')}
       </select>
       <input type="text" value="${esc(f.placeholder||'')}" onchange="config.metaFields[${i}].placeholder=this.value" placeholder="Placeholder..." style="flex:1;"/>
       <input type="text" value="${esc(f.width||'160px')}" onchange="config.metaFields[${i}].width=this.value" placeholder="Width" style="width:70px;"/>
-      ${f.required?'<span style="font-size:11px;color:#888;white-space:nowrap;">required</span>':
+      ${f.required?'<span style="font-size:11px;color:var(--muted);white-space:nowrap;">required</span>':
         `<button class="btn-icon" onclick="config.metaFields.splice(${i},1);populateAdminClasses()"><i class="fas fa-trash"></i></button>`}
     </div>`).join('');
 }
@@ -3504,8 +3550,8 @@ function updateSharedSheetBadge(){
   const hint = document.getElementById('sheetTabHint');
   if(hint){
     if(currentAssignment){
-      hint.innerHTML = `→ saves to tab <strong style="color:#1a73e8;">${esc(currentAssignment.tab)}</strong>`;
-      hint.style.color = '#555';
+      hint.innerHTML = `→ saves to tab <strong style="color:var(--sel);">${esc(currentAssignment.tab)}</strong>`;
+      hint.style.color = 'var(--soft)';
     } else {
       hint.innerHTML = 'No assignment selected — choose or create one to save.';
       hint.style.color = '#e67e22';
@@ -3778,15 +3824,15 @@ function renderAssignmentList(){
   const list = assignments.filter(a=>(showArch||!a.archived) && (!tf||a.teacher===tf))
                           .sort((x,y)=>(y.created||'').localeCompare(x.created||''));
   if(!list.length){
-    box.innerHTML = `<div style="font-size:13px;color:#888;padding:10px 2px;">${assignments.length?'No assignments match this filter.':'No assignments yet — create the first one below.'}</div>`;
+    box.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:10px 2px;">${assignments.length?'No assignments match this filter.':'No assignments yet — create the first one below.'}</div>`;
     return;
   }
   box.innerHTML = list.map(a=>{
     const active = currentAssignment && currentAssignment.id===a.id;
     return `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid ${active?'#1a73e8':'#e3e3e3'};border-radius:10px;margin-bottom:6px;${a.archived?'opacity:.55;':''}">
       <div style="flex:1;min-width:0;cursor:pointer;" onclick="chooseAssignment('${a.id}')">
-        <div style="font-weight:700;font-size:14px;">${esc(a.name)} ${active?'<span style="font-size:11px;color:#1a73e8;">· current</span>':''}</div>
-        <div style="font-size:12px;color:#777;">${esc(a.teacher)} · ${esc(a.template)} · ${esc(a.created)}</div>
+        <div style="font-weight:700;font-size:14px;">${esc(a.name)} ${active?'<span style="font-size:11px;color:var(--sel);">· current</span>':''}</div>
+        <div style="font-size:12px;color:var(--soft);">${esc(a.teacher)} · ${esc(a.template)} · ${esc(a.created)}</div>
       </div>
       <button class="btn btn-sm btn-primary" onclick="chooseAssignment('${a.id}')">Open</button>
       <button class="btn btn-sm btn-outline-secondary" title="${a.archived?'Restore':'Archive'}" onclick="toggleArchiveAssignment('${a.id}')">
@@ -3876,6 +3922,21 @@ async function importLegacyTabs(){
     log(`<strong style="color:#27ae60;">✓ ${newRows.length} imported, ${skipped} skipped.</strong> Skipped tabs stay readable via Open but need a recognised template to become assignments.`);
     await loadAssignments();
   }catch(e){ log(`<span style="color:#e74c3c;">✗ ${esc(e.message||String(e))}</span>`); }
+}
+
+/* ── Theme toggle (auto → light → dark) ───────────────────────── */
+function getThemePref(){ try{ return localStorage.getItem('mdap_theme')||'auto'; }catch(e){ return 'auto'; } }
+function applyThemePref(p){
+  const r=document.documentElement;
+  if(p==='light'||p==='dark') r.dataset.theme=p; else delete r.dataset.theme;
+  const lbl=document.getElementById('themeLbl'); if(lbl) lbl.textContent=p.charAt(0).toUpperCase()+p.slice(1);
+  const ic=document.getElementById('themeIcon'); if(ic) ic.className='fas '+(p==='dark'?'fa-moon':p==='light'?'fa-sun':'fa-circle-half-stroke');
+}
+function cycleTheme(){
+  const order=['auto','light','dark'];
+  const next=order[(order.indexOf(getThemePref())+1)%order.length];
+  try{ localStorage.setItem('mdap_theme',next); }catch(e){}
+  applyThemePref(next);
 }
 
 function getAssessmentName(){
@@ -4333,9 +4394,9 @@ function showAssessmentNameSuggestions(){
   if(!matches.length){ dd.style.display='none'; return; }
   dd.innerHTML = matches.map(n=>`
     <div onclick="document.getElementById('assessmentName').value='${n.replace(/'/g,"\\'")}';hideAssessmentNameSuggestions();autoSave();"
-      style="padding:8px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid #f5f5f5;display:flex;align-items:center;gap:8px;"
-      onmouseover="this.style.background='#fffdf5'" onmouseout="this.style.background='white'">
-      <i class="fas fa-table" style="color:#aaa;font-size:11px;"></i>${n}
+      style="padding:8px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;"
+      onmouseover="this.style.background='var(--hover)'" onmouseout="this.style.background=''">
+      <i class="fas fa-table" style="color:var(--muted);font-size:11px;"></i>${n}
     </div>`).join('');
   dd.style.display='block';
 }
@@ -4373,10 +4434,10 @@ async function loadFromDriveDialog(){
 
 function showTabPicker(sharedId, tabs){
   document.getElementById('histList').innerHTML=`
-    <div style="font-size:12px;color:#888;margin-bottom:10px;">Select an assessment to load a student from:</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Select an assessment to load a student from:</div>
     ${tabs.map(t=>`
       <div class="hist-row">
-        <div><div class="hist-name"><i class="fas fa-table" style="color:#7b1fa2;margin-right:6px;font-size:12px;"></i>${esc(t)}</div></div>
+        <div><div class="hist-name"><i class="fas fa-table" style="color:var(--purple);margin-right:6px;font-size:12px;"></i>${esc(t)}</div></div>
         <button class="btn btn-sm btn-outline-primary" onclick="loadTabStudents('${sharedId}','${t.replace(/'/g,"\\'")}')">View</button>
       </div>`).join('')}`;
   document.getElementById('histModal').classList.add('open');
@@ -4394,7 +4455,7 @@ async function loadTabStudents(sharedId, tabName){
     const rows=allRows.slice(1);
     if(!rows.length){toast('No student data in this tab yet','fas fa-circle-info');return;}
     document.getElementById('histList').innerHTML=`
-      <div style="font-size:12px;color:#888;margin-bottom:8px;">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
         <button class="btn btn-sm btn-outline-secondary" onclick="loadFromDriveDialog()" style="font-size:11px;padding:2px 8px;margin-right:6px;">
           <i class="fas fa-arrow-left"></i> Back
         </button>
@@ -4742,7 +4803,7 @@ function searchStudents(query){
         <div class="lk-name">${highlightMatch(s.name,q)}</div>
         <div class="lk-meta">${s.email} &nbsp;·&nbsp; Grade ${s.grade} &nbsp;·&nbsp; ${s.cls}</div>
       </div>
-      <i class="fas fa-chevron-right" style="color:#ccc;font-size:11px;"></i>
+      <i class="fas fa-chevron-right" style="color:var(--faint);font-size:11px;"></i>
     </div>`).join('');
   res.style.display='block';
 }
@@ -5116,11 +5177,11 @@ function renderAdminTemplateList(){
         <div style="display:flex;flex-direction:column;gap:5px;">
           <input type="text" id="tpl-name-${i}" value="${esc(tpl.name)}"
             placeholder="Template name..."
-            style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:4px 9px;outline:none;width:100%;"/>
+            style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:4px 9px;outline:none;width:100%;"/>
           <input type="text" id="tpl-assess-${i}" value="${esc(tpl.assessmentName||'')}"
             placeholder="Assessment name (e.g. Final Assessment)..."
-            style="font-size:12px;border:1px solid #ccc;border-radius:6px;padding:3px 9px;outline:none;width:100%;color:#666;"/>
-          <div style="font-size:11px;color:#aaa;">Tip: hit "Update from current form" to capture the current sections & fields.</div>
+            style="font-size:12px;border:1px solid var(--line2);border-radius:6px;padding:3px 9px;outline:none;width:100%;color:var(--soft);"/>
+          <div style="font-size:11px;color:var(--muted);">Tip: hit "Update from current form" to capture the current sections & fields.</div>
         </div>
       </div>
       <div class="tpl-actions" id="tpl-actions-${i}">
@@ -5234,7 +5295,7 @@ function openTemplatePicker(){
             ${tpl.sections.reduce((a,s)=>a+s.subsections.reduce((b,ss)=>b+ss.items.length,0),0)} items
             ${tpl.assessmentName?` &nbsp;·&nbsp; "${esc(tpl.assessmentName)}"`:''}</div>
         </div>
-        <i class="fas fa-chevron-right" style="color:#ccc;margin-left:auto;font-size:12px;"></i>
+        <i class="fas fa-chevron-right" style="color:var(--faint);margin-left:auto;font-size:12px;"></i>
       </div>`).join('');
   }
   document.getElementById('templatePickerModal').classList.add('open');
@@ -5265,7 +5326,7 @@ function showStartupPicker(){
             ${tpl.sections.reduce((a,s)=>a+s.subsections.reduce((b,ss)=>b+ss.items.length,0),0)} items
             ${tpl.assessmentName?` &nbsp;·&nbsp; "${esc(tpl.assessmentName)}"`:''}</div>
         </div>
-        <i class="fas fa-chevron-right" style="color:#ccc;margin-left:auto;font-size:12px;"></i>
+        <i class="fas fa-chevron-right" style="color:var(--faint);margin-left:auto;font-size:12px;"></i>
       </div>`).join('');
   }
   document.getElementById('startupOverlay').classList.add('open');
@@ -5462,38 +5523,38 @@ function setupSaveCurrentStep(){
 /* ── Step renderers ──────────────────────────────────────────── */
 function setupStepIdentity(){
   return `
-    <div style="font-size:15px;font-weight:700;color:var(--dk);margin-bottom:4px;"><i class="fas fa-school" style="color:#7b1fa2;margin-right:7px;"></i>School Identity</div>
-    <div style="font-size:12px;color:#888;margin-bottom:18px;">This information will be baked into the exported HTML file and appear in the app header and email reports.</div>
+    <div style="font-size:15px;font-weight:700;color:var(--head);margin-bottom:4px;"><i class="fas fa-school" style="color:var(--purple);margin-right:7px;"></i>School Identity</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:18px;">This information will be baked into the exported HTML file and appear in the app header and email reports.</div>
 
     <div class="drive-cfg-row">
       <label>School Name</label>
-      <input type="text" id="swSchoolName" placeholder="e.g. Hanover Middle School" value="${esc(setupData.schoolName)}" style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;flex:1;"/>
+      <input type="text" id="swSchoolName" placeholder="e.g. Hanover Middle School" value="${esc(setupData.schoolName)}" style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;flex:1;"/>
     </div>
     <div class="drive-cfg-row">
       <label>App Name</label>
-      <input type="text" id="swAppName" placeholder="e.g. Music Department Assessment Portal" value="${esc(setupData.appName)}" style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;flex:1;"/>
+      <input type="text" id="swAppName" placeholder="e.g. Music Department Assessment Portal" value="${esc(setupData.appName)}" style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;flex:1;"/>
     </div>
     <div class="drive-cfg-row">
       <label>Subtitle / Year</label>
-      <input type="text" id="swSubtitle" placeholder="e.g. 2025-2026" value="${esc(setupData.subtitle)}" style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;flex:1;"/>
+      <input type="text" id="swSubtitle" placeholder="e.g. 2025-2026" value="${esc(setupData.subtitle)}" style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;flex:1;"/>
     </div>
     <div class="drive-cfg-row">
       <label>Header Icon</label>
-      <select id="swIcon" style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;" onchange="document.getElementById('swIconPreview').className=this.value+' fa-lg';document.getElementById('swIconPreview').style.color='#7b1fa2'">
+      <select id="swIcon" style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;" onchange="document.getElementById('swIconPreview').className=this.value+' fa-lg';document.getElementById('swIconPreview').style.color='var(--purple)'">
         <option value="fas fa-music" ${setupData.icon==='fas fa-music'?'selected':''}>🎵 Music</option>
         <option value="fas fa-guitar" ${setupData.icon==='fas fa-guitar'?'selected':''}>🎸 Guitar</option>
         <option value="fas fa-drum" ${setupData.icon==='fas fa-drum'?'selected':''}>🥁 Drum / Band</option>
         <option value="fas fa-microphone" ${setupData.icon==='fas fa-microphone'?'selected':''}>🎤 Vocal</option>
         <option value="fas fa-star" ${setupData.icon==='fas fa-star'?'selected':''}>⭐ Star</option>
       </select>
-      <i id="swIconPreview" class="${esc(setupData.icon)} fa-lg" style="color:#7b1fa2;margin-left:10px;"></i>
+      <i id="swIconPreview" class="${esc(setupData.icon)} fa-lg" style="color:var(--purple);margin-left:10px;"></i>
     </div>
     <div class="drive-cfg-row">
       <label>Admin PIN</label>
-      <input type="text" id="swPin" maxlength="4" placeholder="4-digit PIN" value="${esc(setupData.adminPin)}" style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;width:100px;letter-spacing:4px;"/>
-      <span style="font-size:11px;color:#888;">Default: 1234</span>
+      <input type="text" id="swPin" maxlength="4" placeholder="4-digit PIN" value="${esc(setupData.adminPin)}" style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;width:100px;letter-spacing:4px;"/>
+      <span style="font-size:11px;color:var(--muted);">Default: 1234</span>
     </div>
-    <div style="background:#e8f4fd;border-radius:8px;padding:10px 14px;font-size:12px;color:#1a5276;margin-top:10px;">
+    <div style="background:var(--infobg);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--infotext);margin-top:10px;">
       <i class="fas fa-circle-info" style="margin-right:5px;"></i>
       Preview: <strong>${esc(setupData.appName||'Music Department Assessment Portal')}</strong> — <em>${esc(setupData.schoolName||'New School')}</em>
     </div>`;
@@ -5502,50 +5563,50 @@ function setupStepIdentity(){
 function setupStepSheets(){
   if(!setupData.domain) setupData.domain = 'hanoverschools.org';
   return `
-    <div style="font-size:15px;font-weight:700;color:var(--dk);margin-bottom:4px;"><i class="fab fa-google-drive" style="color:#1a73e8;margin-right:7px;"></i>Google Sheets</div>
-    <div style="font-size:12px;color:#888;margin-bottom:14px;">Set up the Google Sheets for this school. The Tracking and Config sheets can be the same sheet — useful if you want everything in one place.</div>
+    <div style="font-size:15px;font-weight:700;color:var(--head);margin-bottom:4px;"><i class="fab fa-google-drive" style="color:var(--sel);margin-right:7px;"></i>Google Sheets</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Set up the Google Sheets for this school. The Tracking and Config sheets can be the same sheet — useful if you want everything in one place.</div>
 
     <div class="drive-cfg-row" style="margin-bottom:14px;">
-      <label><i class="fas fa-building-shield" style="color:#7b1fa2;margin-right:5px;"></i>School Domain</label>
+      <label><i class="fas fa-building-shield" style="color:var(--purple);margin-right:5px;"></i>School Domain</label>
       <input type="text" id="swDomain" placeholder="e.g. hanoverschools.org" value="${esc(setupData.domain)}"
-        style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;width:220px;"/>
-      <span style="font-size:11px;color:#888;margin-left:8px;">All accounts at this domain will get automatic Editor access.</span>
+        style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;width:220px;"/>
+      <span style="font-size:11px;color:var(--muted);margin-left:8px;">All accounts at this domain will get automatic Editor access.</span>
     </div>
 
-    <div style="background:#f8f6f2;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#555;">
-      <strong>Sheet ID</strong> is found in the URL: <code style="background:#f0ece4;padding:1px 5px;border-radius:3px;">docs.google.com/spreadsheets/d/<strong style="color:#7b1fa2;">[ID HERE]</strong>/edit</code>
+    <div style="background:var(--panel);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--soft);">
+      <strong>Sheet ID</strong> is found in the URL: <code style="background:var(--panel);padding:1px 5px;border-radius:3px;">docs.google.com/spreadsheets/d/<strong style="color:var(--purple);">[ID HERE]</strong>/edit</code>
       &nbsp;·&nbsp; The Tracking and Config sheets <strong>can be the same sheet</strong>.
     </div>
 
     <div class="drive-cfg-row">
       <label><i class="fas fa-users" style="color:#27ae60;margin-right:5px;"></i>Student Database Sheet ID</label>
       <input type="text" id="swUsersSheet" placeholder="Sheet containing the USERS tab" value="${esc(setupData.usersSheetId)}"
-        style="font-size:12px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;flex:1;font-family:monospace;"/>
+        style="font-size:12px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;flex:1;font-family:monospace;"/>
       <button class="btn btn-sm btn-outline-success ms-2" onclick="setupValidateAndShare('swUsersSheet','USERS')"><i class="fas fa-plug"></i> Test &amp; Share</button>
     </div>
-    <div id="swUsersSheetStatus" style="font-size:11px;padding-left:4px;margin-bottom:10px;color:#888;">
+    <div id="swUsersSheetStatus" style="font-size:11px;padding-left:4px;margin-bottom:10px;color:var(--muted);">
       Must have a tab named <strong>USERS</strong> with columns: Email, Name, Grade, Class
     </div>
 
     <div class="drive-cfg-row">
-      <label><i class="fas fa-table" style="color:#7b1fa2;margin-right:5px;"></i>Class Tracking Sheet ID</label>
+      <label><i class="fas fa-table" style="color:var(--purple);margin-right:5px;"></i>Class Tracking Sheet ID</label>
       <input type="text" id="swTrackSheet" placeholder="Paste ID or click Create →" value="${esc(setupData.trackingSheetId)}"
-        style="font-size:12px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;flex:1;font-family:monospace;"/>
+        style="font-size:12px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;flex:1;font-family:monospace;"/>
       <button class="btn btn-sm btn-outline-primary ms-2" onclick="setupCreateSheet('swTrackSheet','swTrackSheetStatus','${esc(setupData.schoolName||'New School')} Music Assessment')"><i class="fas fa-plus"></i> Create</button>
       <button class="btn btn-sm btn-outline-success ms-1" onclick="setupValidateAndShare('swTrackSheet',null)"><i class="fas fa-plug"></i> Test &amp; Share</button>
     </div>
-    <div id="swTrackSheetStatus" style="font-size:11px;padding-left:4px;margin-bottom:10px;color:#888;">Assessment data goes here. One tab per assessment name.</div>
+    <div id="swTrackSheetStatus" style="font-size:11px;padding-left:4px;margin-bottom:10px;color:var(--muted);">Assessment data goes here. One tab per assessment name.</div>
 
     <div class="drive-cfg-row">
-      <label><i class="fas fa-cloud-arrow-up" style="color:#1a73e8;margin-right:5px;"></i>Config Sheet ID</label>
+      <label><i class="fas fa-cloud-arrow-up" style="color:var(--sel);margin-right:5px;"></i>Config Sheet ID</label>
       <input type="text" id="swConfigSheet" placeholder="Same as Tracking, or a separate sheet" value="${esc(setupData.configSheetId)}"
-        style="font-size:12px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;flex:1;font-family:monospace;"/>
+        style="font-size:12px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;flex:1;font-family:monospace;"/>
       <button class="btn btn-sm btn-outline-secondary ms-2" onclick="setupCopyTrackToConfig()" title="Use same sheet as Tracking"><i class="fas fa-copy"></i> Same as Tracking</button>
       <button class="btn btn-sm btn-outline-success ms-1" onclick="setupValidateAndShare('swConfigSheet',null)"><i class="fas fa-plug"></i> Test &amp; Share</button>
     </div>
-    <div id="swConfigSheetStatus" style="font-size:11px;padding-left:4px;margin-bottom:10px;color:#888;">Admin config is pushed/pulled here. Can be the same sheet as Tracking.</div>
+    <div id="swConfigSheetStatus" style="font-size:11px;padding-left:4px;margin-bottom:10px;color:var(--muted);">Admin config is pushed/pulled here. Can be the same sheet as Tracking.</div>
 
-    <div style="background:#e8f5e9;border-radius:8px;padding:10px 14px;font-size:12px;color:#1b5e20;margin-top:4px;">
+    <div style="background:var(--okbg);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--oktext);margin-top:4px;">
       <i class="fas fa-circle-check" style="margin-right:5px;color:#27ae60;"></i>
       <strong>Test &amp; Share</strong> validates access and grants <strong>Editor</strong> access to all <strong>${esc(setupData.domain||'hanoverschools.org')}</strong> accounts automatically.
     </div>`;
@@ -5559,27 +5620,27 @@ function setupStepStaff(){
     `<span class="class-tag">${esc(v)}<button onclick="removeSetupTag('${key}',${i})">×</button></span>`
   ).join('');
   return `
-    <div style="font-size:15px;font-weight:700;color:var(--dk);margin-bottom:4px;"><i class="fas fa-users" style="color:#1a73e8;margin-right:7px;"></i>Staff &amp; Courses</div>
-    <div style="font-size:12px;color:#888;margin-bottom:18px;">These populate the dropdowns on the assessment form. Teachers and classes can also be added later through the admin panel.</div>
+    <div style="font-size:15px;font-weight:700;color:var(--head);margin-bottom:4px;"><i class="fas fa-users" style="color:var(--sel);margin-right:7px;"></i>Staff &amp; Courses</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:18px;">These populate the dropdowns on the assessment form. Teachers and classes can also be added later through the admin panel.</div>
 
-    <div style="font-size:13px;font-weight:600;color:var(--dk);margin-bottom:6px;">Teachers</div>
+    <div style="font-size:13px;font-weight:600;color:var(--head);margin-bottom:6px;">Teachers</div>
     <div id="swTeacherTags" style="margin-bottom:8px;min-height:32px;">${tagHtml(setupData.teachers,'teachers')}</div>
     <div style="display:flex;gap:7px;margin-bottom:16px;">
-      <input type="text" id="swTeacherInp" placeholder="Teacher name (e.g. Smith)" style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;width:200px;" onkeydown="if(event.key==='Enter')addSetupTag('teachers','swTeacherInp','swTeacherTags')"/>
+      <input type="text" id="swTeacherInp" placeholder="Teacher name (e.g. Smith)" style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;width:200px;" onkeydown="if(event.key==='Enter')addSetupTag('teachers','swTeacherInp','swTeacherTags')"/>
       <button class="btn btn-sm btn-success" onclick="addSetupTag('teachers','swTeacherInp','swTeacherTags')"><i class="fas fa-plus"></i> Add</button>
     </div>
 
-    <div style="font-size:13px;font-weight:600;color:var(--dk);margin-bottom:6px;">Courses</div>
+    <div style="font-size:13px;font-weight:600;color:var(--head);margin-bottom:6px;">Courses</div>
     <div id="swCourseTags" style="margin-bottom:8px;min-height:32px;">${tagHtml(setupData.courses,'courses')}</div>
     <div style="display:flex;gap:7px;margin-bottom:16px;">
-      <input type="text" id="swCourseInp" placeholder="e.g. Band, Chorus, Piano" style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;width:200px;" onkeydown="if(event.key==='Enter')addSetupTag('courses','swCourseInp','swCourseTags')"/>
+      <input type="text" id="swCourseInp" placeholder="e.g. Band, Chorus, Piano" style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;width:200px;" onkeydown="if(event.key==='Enter')addSetupTag('courses','swCourseInp','swCourseTags')"/>
       <button class="btn btn-sm btn-success" onclick="addSetupTag('courses','swCourseInp','swCourseTags')"><i class="fas fa-plus"></i> Add</button>
     </div>
 
-    <div style="font-size:13px;font-weight:600;color:var(--dk);margin-bottom:6px;">Class Codes</div>
+    <div style="font-size:13px;font-weight:600;color:var(--head);margin-bottom:6px;">Class Codes</div>
     <div id="swClassTags" style="margin-bottom:8px;min-height:32px;">${tagHtml(setupData.classes,'classes')}</div>
     <div style="display:flex;gap:7px;">
-      <input type="text" id="swClassInp" placeholder="e.g. 6A, 7B, 8C" style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:5px 9px;outline:none;width:160px;" onkeydown="if(event.key==='Enter')addSetupTag('classes','swClassInp','swClassTags')"/>
+      <input type="text" id="swClassInp" placeholder="e.g. 6A, 7B, 8C" style="font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:5px 9px;outline:none;width:160px;" onkeydown="if(event.key==='Enter')addSetupTag('classes','swClassInp','swClassTags')"/>
       <button class="btn btn-sm btn-success" onclick="addSetupTag('classes','swClassInp','swClassTags')"><i class="fas fa-plus"></i> Add</button>
     </div>`;
 }
@@ -5587,25 +5648,25 @@ function setupStepStaff(){
 function setupStepTemplates(){
   const tpls = getTemplates();
   return `
-    <div style="font-size:15px;font-weight:700;color:var(--dk);margin-bottom:4px;"><i class="fas fa-layer-group" style="color:#7b1fa2;margin-right:7px;"></i>Assessment Templates</div>
-    <div style="font-size:12px;color:#888;margin-bottom:18px;">Choose whether to include the current school's saved templates in the new school's installation as a starting point.</div>
+    <div style="font-size:15px;font-weight:700;color:var(--head);margin-bottom:4px;"><i class="fas fa-layer-group" style="color:var(--purple);margin-right:7px;"></i>Assessment Templates</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:18px;">Choose whether to include the current school's saved templates in the new school's installation as a starting point.</div>
 
-    <div style="border:1.5px solid #e0e0e0;border-radius:10px;padding:14px;margin-bottom:12px;cursor:pointer;transition:border-color .15s;" onclick="document.getElementById('swCopyTemplates').checked=true" id="swTplOptCopy">
+    <div style="border:1.5px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;cursor:pointer;transition:border-color .15s;" onclick="document.getElementById('swCopyTemplates').checked=true" id="swTplOptCopy">
       <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
         <input type="radio" name="swTplOpt" id="swCopyTemplates" value="1" ${setupData.copyTemplates?'checked':''} style="margin-top:2px;"/>
         <div>
-          <div style="font-size:13px;font-weight:700;color:var(--dk);">Copy current templates (${tpls.length} template${tpls.length!==1?'s':''})</div>
-          <div style="font-size:12px;color:#888;margin-top:2px;">Include ${esc(tpls.map(t=>t.name).join(', ')||'existing templates')} as a starting point. The new school can modify or delete them.</div>
+          <div style="font-size:13px;font-weight:700;color:var(--head);">Copy current templates (${tpls.length} template${tpls.length!==1?'s':''})</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Include ${esc(tpls.map(t=>t.name).join(', ')||'existing templates')} as a starting point. The new school can modify or delete them.</div>
         </div>
       </label>
     </div>
 
-    <div style="border:1.5px solid #e0e0e0;border-radius:10px;padding:14px;cursor:pointer;transition:border-color .15s;" onclick="document.getElementById('swBlankTemplates').checked=true">
+    <div style="border:1.5px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;transition:border-color .15s;" onclick="document.getElementById('swBlankTemplates').checked=true">
       <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
         <input type="radio" name="swTplOpt" id="swBlankTemplates" value="0" ${!setupData.copyTemplates?'checked':''} style="margin-top:2px;"/>
         <div>
-          <div style="font-size:13px;font-weight:700;color:var(--dk);">Start blank</div>
-          <div style="font-size:12px;color:#888;margin-top:2px;">No templates pre-loaded. The music teacher at the new school will build their own from scratch.</div>
+          <div style="font-size:13px;font-weight:700;color:var(--head);">Start blank</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">No templates pre-loaded. The music teacher at the new school will build their own from scratch.</div>
         </div>
       </label>
     </div>`;
@@ -5615,16 +5676,16 @@ function setupStepReview(){
   setupSaveCurrentStep(); // ensure latest values captured
   const tpls = getTemplates();
   const row = (label, val, ok) => `
-    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f5f5f5;">
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);">
       <i class="fas fa-${ok?'check-circle':'triangle-exclamation'}" style="color:${ok?'#27ae60':'#f39c12'};width:16px;"></i>
-      <span style="font-size:12px;font-weight:600;color:#555;min-width:180px;">${label}</span>
+      <span style="font-size:12px;font-weight:600;color:var(--soft);min-width:180px;">${label}</span>
       <span style="font-size:12px;color:${val?'#333':'#aaa'};font-family:${label.includes('Sheet')?'monospace':'inherit'};">${val||'<em>Not set</em>'}</span>
     </div>`;
   return `
-    <div style="font-size:15px;font-weight:700;color:var(--dk);margin-bottom:4px;"><i class="fas fa-list-check" style="color:#27ae60;margin-right:7px;"></i>Review Configuration</div>
-    <div style="font-size:12px;color:#888;margin-bottom:16px;">Check everything looks correct before generating the file. Click any completed step in the progress bar to go back and edit.</div>
+    <div style="font-size:15px;font-weight:700;color:var(--head);margin-bottom:4px;"><i class="fas fa-list-check" style="color:#27ae60;margin-right:7px;"></i>Review Configuration</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Check everything looks correct before generating the file. Click any completed step in the progress bar to go back and edit.</div>
 
-    <div style="background:#fafafa;border:1px solid #eee;border-radius:10px;padding:12px 16px;margin-bottom:14px;">
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:14px;">
       ${row('School Name',       setupData.schoolName,      !!setupData.schoolName)}
       ${row('App Name',          setupData.appName,         !!setupData.appName)}
       ${row('Subtitle',          setupData.subtitle,        !!setupData.subtitle)}
@@ -5639,8 +5700,8 @@ function setupStepReview(){
       ${row('Templates',         setupData.copyTemplates?`${tpls.length} copied from HHS`:'Start blank', true)}
     </div>
     <div style="display:flex;gap:10px;align-items:center;">
-      <label style="font-size:12px;font-weight:600;color:#555;">Admin PIN for new school:</label>
-      <input type="text" id="swReviewPin" maxlength="4" value="${esc(setupData.adminPin)}" style="width:80px;font-size:14px;letter-spacing:4px;text-align:center;border:1px solid #ccc;border-radius:6px;padding:4px 8px;outline:none;"/>
+      <label style="font-size:12px;font-weight:600;color:var(--soft);">Admin PIN for new school:</label>
+      <input type="text" id="swReviewPin" maxlength="4" value="${esc(setupData.adminPin)}" style="width:80px;font-size:14px;letter-spacing:4px;text-align:center;border:1px solid var(--line2);border-radius:6px;padding:4px 8px;outline:none;"/>
     </div>`;
 }
 
@@ -5651,16 +5712,16 @@ function setupStepExport(){
   if(!setupData.trackingSheetId) missing.push('Tracking Sheet ID');
   const hasIssues = missing.length > 0;
   return `
-    <div style="font-size:15px;font-weight:700;color:var(--dk);margin-bottom:4px;"><i class="fas fa-download" style="color:#1a73e8;margin-right:7px;"></i>Export &amp; Deploy</div>
-    <div style="font-size:12px;color:#888;margin-bottom:16px;">The wizard will generate a standalone HTML file pre-configured for <strong>${esc(setupData.schoolName||'the new school')}</strong>. Download it and deploy to a web server.</div>
+    <div style="font-size:15px;font-weight:700;color:var(--head);margin-bottom:4px;"><i class="fas fa-download" style="color:var(--sel);margin-right:7px;"></i>Export &amp; Deploy</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">The wizard will generate a standalone HTML file pre-configured for <strong>${esc(setupData.schoolName||'the new school')}</strong>. Download it and deploy to a web server.</div>
 
-    ${hasIssues ? `<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:10px 14px;font-size:12px;color:#856404;margin-bottom:14px;">
+    ${hasIssues ? `<div style="background:var(--warnbg);border:1px solid var(--warnline);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--warntext);margin-bottom:14px;">
       <i class="fas fa-triangle-exclamation" style="margin-right:5px;"></i>
       <strong>Missing required fields:</strong> ${missing.join(', ')}. Go back and complete these before exporting.
     </div>` : ''}
 
-    <div style="background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:14px 16px;margin-bottom:14px;">
-      <div style="font-size:13px;font-weight:700;color:#1b5e20;margin-bottom:10px;"><i class="fas fa-rocket" style="margin-right:6px;"></i>After downloading, IT checklist:</div>
+    <div style="background:var(--okbg);border:1px solid var(--okline);border-radius:10px;padding:14px 16px;margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:700;color:var(--oktext);margin-bottom:10px;"><i class="fas fa-rocket" style="margin-right:6px;"></i>After downloading, IT checklist:</div>
       <div style="display:flex;flex-direction:column;gap:7px;">
         ${[
           ['1','Download the generated HTML file','fas fa-file-code'],
@@ -5670,7 +5731,7 @@ function setupStepExport(){
           ['5','Share the URL with music teachers at the new school','fas fa-share'],
           ['6','Teachers sign in with their school Google account and the app is ready','fas fa-check-circle'],
         ].map(([n,text,icon])=>`
-          <div style="display:flex;align-items:flex-start;gap:10px;font-size:12px;color:#333;">
+          <div style="display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--ink);">
             <i class="${icon}" style="color:#27ae60;margin-top:2px;width:14px;text-align:center;flex-shrink:0;"></i>
             <span>${text}</span>
           </div>`).join('')}
@@ -5700,7 +5761,7 @@ function removeSetupTag(key, i){
 async function setupCreateSheet(inputId, statusId, title){
   if(!accessToken){ toast('Sign in to Drive first','fas fa-triangle-exclamation','#e74c3c'); return; }
   const statusEl = document.getElementById(statusId);
-  if(statusEl) statusEl.innerHTML='<i class="fas fa-rotate fa-spin" style="color:#aaa;font-size:11px;"></i> Creating sheet…';
+  if(statusEl) statusEl.innerHTML='<i class="fas fa-rotate fa-spin" style="color:var(--muted);font-size:11px;"></i> Creating sheet…';
   try{
     const r = await fetch('https://sheets.googleapis.com/v4/spreadsheets',{
       method:'POST',
@@ -5731,7 +5792,7 @@ async function setupCreateSheet(inputId, statusId, title){
       body: JSON.stringify({type:'domain', role:'writer', domain})
     });
     const url = `https://docs.google.com/spreadsheets/d/${id}/edit`;
-    if(statusEl) statusEl.innerHTML=`<span style="color:#27ae60;"><i class="fas fa-check-circle"></i> Created &amp; shared with <strong>${esc(domain)}</strong> — <a href="${url}" target="_blank" style="color:#1a73e8;">Open sheet</a></span>`;
+    if(statusEl) statusEl.innerHTML=`<span style="color:#27ae60;"><i class="fas fa-check-circle"></i> Created &amp; shared with <strong>${esc(domain)}</strong> — <a href="${url}" target="_blank" style="color:var(--sel);">Open sheet</a></span>`;
     toast('Sheet created successfully','fas fa-check-circle','#27ae60');
   }catch(e){
     if(statusEl) statusEl.innerHTML=`<span style="color:#e74c3c;"><i class="fas fa-xmark-circle"></i> ${esc(e.message||'Create failed')}</span>`;
@@ -5756,7 +5817,7 @@ async function setupValidateAndShare(inputId, requiredTab){
   if(!id){ if(statusEl) statusEl.innerHTML='<span style="color:#e74c3c;">Enter a Sheet ID first</span>'; return; }
   if(!domain){ if(statusEl) statusEl.innerHTML='<span style="color:#e74c3c;">Enter a domain first</span>'; return; }
   if(!accessToken){ if(statusEl) statusEl.innerHTML='<span style="color:#e74c3c;">Sign in to Drive first</span>'; return; }
-  if(statusEl) statusEl.innerHTML='<i class="fas fa-rotate fa-spin" style="color:#aaa;font-size:11px;"></i> Connecting…';
+  if(statusEl) statusEl.innerHTML='<i class="fas fa-rotate fa-spin" style="color:var(--muted);font-size:11px;"></i> Connecting…';
 
   try{
     // Step 1: Verify sheet is accessible
@@ -5773,7 +5834,7 @@ async function setupValidateAndShare(inputId, requiredTab){
     }
 
     // Step 2: Grant domain-wide Editor access via Drive API
-    if(statusEl) statusEl.innerHTML='<i class="fas fa-rotate fa-spin" style="color:#aaa;font-size:11px;"></i> Granting domain access…';
+    if(statusEl) statusEl.innerHTML='<i class="fas fa-rotate fa-spin" style="color:var(--muted);font-size:11px;"></i> Granting domain access…';
     const permResp = await fetch(`https://www.googleapis.com/drive/v3/files/${id}/permissions`,{
       method: 'POST',
       headers:{ Authorization:'Bearer '+accessToken, 'Content-Type':'application/json' },
@@ -5816,7 +5877,7 @@ async function runSetupExport(){
   }
 
   const resultEl = document.getElementById('setupExportResult');
-  if(resultEl) resultEl.innerHTML='<div style="font-size:12px;color:#888;"><i class="fas fa-rotate fa-spin" style="margin-right:6px;"></i>Generating configured file…</div>';
+  if(resultEl) resultEl.innerHTML='<div style="font-size:12px;color:var(--muted);"><i class="fas fa-rotate fa-spin" style="margin-right:6px;"></i>Generating configured file…</div>';
 
   // Fetch the current page source
   try{
@@ -5920,7 +5981,7 @@ async function runSetupExport(){
     URL.revokeObjectURL(a.href);
 
     if(resultEl) resultEl.innerHTML=`
-      <div style="background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:12px 14px;font-size:12px;color:#1b5e20;margin-top:10px;">
+      <div style="background:var(--okbg);border:1px solid var(--okline);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--oktext);margin-top:10px;">
         <i class="fas fa-check-circle" style="margin-right:6px;color:#27ae60;"></i>
         <strong>File generated:</strong> music_assessment_${slug}.html — now follow the IT checklist above to deploy it.
       </div>`;
@@ -5928,7 +5989,7 @@ async function runSetupExport(){
 
   }catch(e){
     console.error('Export error',e);
-    if(resultEl) resultEl.innerHTML=`<div style="background:#fdecea;border:1px solid #ef9a9a;border-radius:8px;padding:10px 14px;font-size:12px;color:#c62828;margin-top:10px;">
+    if(resultEl) resultEl.innerHTML=`<div style="background:var(--badbg);border:1px solid var(--badline);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--badtext);margin-top:10px;">
       <i class="fas fa-triangle-exclamation" style="margin-right:6px;"></i>Export failed: ${esc(e.message||'Unknown error')}
     </div>`;
     toast('Export failed: '+e.message,'fas fa-triangle-exclamation','#e74c3c');
@@ -5965,6 +6026,7 @@ async function runSetupExport(){
   render();
   // Restore last session from localStorage — must happen after render() so sections exist
   restoreFromStorage();
+  applyThemePref(getThemePref());
   updateOfflineBadge();
   updateSharedSheetBadge();
 
