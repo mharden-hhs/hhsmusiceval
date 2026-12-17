@@ -208,7 +208,7 @@ body{background:var(--light);font-family:'Lato',sans-serif;margin:0;padding:0;}
 
 /* Bootstrap confirm/prompt modals must sit above all custom overlays */
 #confirmModal,
-#assessmentNameModal{ z-index:5000!important; }
+#assignmentModal{ z-index:5000!important; }
 .modal-backdrop{ z-index:4999!important; }
 .tpl-card{border:1.5px solid #e0e0e0;border-radius:10px;padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px;background:white;}
 .tpl-card:hover{border-color:var(--accent);background:#fffdf5;transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.07);}
@@ -414,20 +414,16 @@ body{background:var(--light);font-family:'Lato',sans-serif;margin:0;padding:0;}
 <div class="student-bar" id="studentBar">
   <!-- rendered dynamically from config -->
 </div>
-<!-- ASSESSMENT NAME BAR - always visible, separate from dynamic meta fields -->
+<!-- ASSIGNMENT BAR - the assignment decides the tab, teacher and template -->
 <div style="background:#f0ebe3;border-bottom:1px solid #ddd;padding:7px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-  <i class="fas fa-tag" style="color:#aaa;font-size:12px;"></i>
-  <label style="font-size:12px;font-weight:700;color:#555;margin:0;white-space:nowrap;">Assessment Name</label>
-  <input type="text" id="assessmentName" placeholder="e.g. Term 1 Final, Semester 2 Mid-term..."
-    style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:4px 10px;outline:none;width:280px;"
-    oninput="autoSave(); onFormAssessmentChange(); updateSharedSheetBadge();"
-    onfocus="showAssessmentNameSuggestions()"
-    onblur="setTimeout(hideAssessmentNameSuggestions,200)"
-  />
-  <div style="position:relative;display:inline-block;">
-    <div id="assessmentNameDropdown" style="display:none;position:absolute;top:4px;left:0;background:white;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:200;min-width:240px;overflow:hidden;"></div>
-  </div>
-  <span id="sheetTabHint" style="font-size:11px;color:#aaa;">Each unique name creates a separate tab in the shared sheet.</span>
+  <i class="fas fa-clipboard-list" style="color:#aaa;font-size:13px;"></i>
+  <label style="font-size:12px;font-weight:700;color:#555;margin:0;white-space:nowrap;">Assignment</label>
+  <input type="text" id="assessmentName" readonly placeholder="Choose or create an assignment…"
+    style="font-size:13px;border:1px solid #ccc;border-radius:6px;padding:4px 10px;outline:none;width:280px;cursor:pointer;background:#fff;"
+    onclick="openAssignmentModal()" />
+  <button class="btn btn-sm btn-outline-primary" onclick="openAssignmentModal()"><i class="fas fa-list-check"></i> Choose / New</button>
+  <span id="asgTemplateLabel" style="font-size:12px;color:#7b1fa2;font-weight:700;"></span>
+  <span id="sheetTabHint" style="font-size:11px;color:#aaa;"></span>
   <span id="sharedSheetBadge" style="display:none;font-size:11px;background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;border-radius:10px;padding:2px 9px;margin-left:4px;">
     <i class="fas fa-table" style="font-size:9px;margin-right:3px;"></i>Shared sheet active
   </span>
@@ -661,13 +657,22 @@ body{background:var(--light);font-family:'Lato',sans-serif;margin:0;padding:0;}
     <hr style="margin:20px 0;"/>
     <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:4px;"><i class="fas fa-code-branch" style="color:#7b1fa2;margin-right:6px;"></i>Migrate Old Assessment Tabs</div>
     <div style="font-size:12px;color:#888;margin-bottom:12px;">
-      Reads existing assessment tabs and splits rows by Teacher column into new per-teacher tabs.
+      Reads existing assessment tabs and splits rows by Teacher column into new per-teacher tabs
+      (e.g. <code>Final Assessment - Harden</code>, <code>Final Assessment - Wade</code>).
       Original tabs are left intact as backup.
     </div>
     <div id="migrateStatus" style="font-size:12px;color:#666;margin-bottom:10px;display:none;background:#f8f9fa;border-radius:6px;padding:8px 12px;"></div>
     <button class="btn btn-sm" style="background:#7b1fa2;color:white;" onclick="migrateOldTabs()">
       <i class="fas fa-code-branch"></i> Migrate Old Tabs
     </button>
+    <hr style="margin:20px 0;"/>
+    <div style="font-size:14px;font-weight:700;color:var(--dk);margin-bottom:4px;"><i class="fas fa-clipboard-list" style="color:#1a73e8;margin-right:6px;"></i>Import Existing Tabs as Assignments</div>
+    <div style="font-size:12px;color:#888;margin-bottom:12px;">
+      Turns each existing assessment tab into an assignment (name, teacher and template are read from the tab's first row).
+      Tabs are not changed. Tabs whose template or teacher can't be recognised are skipped and listed.
+    </div>
+    <div id="importStatus" style="font-size:12px;color:#666;margin-bottom:10px;display:none;background:#f8f9fa;border-radius:6px;padding:8px 12px;"></div>
+    <button class="btn btn-sm btn-primary" onclick="importLegacyTabs()"><i class="fas fa-file-import"></i> Import Tabs</button>
   </div>
 
   <!-- TAB: SCALES -->
@@ -979,31 +984,41 @@ body{background:var(--light);font-family:'Lato',sans-serif;margin:0;padding:0;}
 
 <div class="toast-wrap" id="toastWrap"></div>
 
-<!-- ══ ASSESSMENT NAME PROMPT MODAL ═══════════════════════════════ -->
-<div class="modal fade" id="assessmentNameModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered" style="max-width:440px;">
+<!-- ══ ASSIGNMENT MODAL ═══════════════════════════════════════ -->
+<div class="modal fade" id="assignmentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width:580px;">
     <div class="modal-content" style="border-radius:14px;overflow:hidden;border:none;box-shadow:0 8px 40px rgba(0,0,0,.18);">
       <div class="modal-header" style="background:var(--dk);border:none;padding:14px 20px;">
         <h5 class="modal-title" style="color:white;font-size:15px;font-weight:700;margin:0;display:flex;align-items:center;gap:9px;">
-          <i class="fas fa-tag" style="color:var(--accent);font-size:15px;"></i>
-          Name this assessment
+          <i class="fas fa-clipboard-list" style="color:var(--accent);font-size:15px;"></i> Assignments
         </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-      <div class="modal-body" style="padding:18px 20px;">
-        <p style="font-size:13px;color:#555;margin-bottom:14px;">Enter a name for this assessment before saving. Each unique name creates a separate tab in the shared sheet.</p>
-        <input type="text" id="assessmentNameModalInput"
-          placeholder="e.g. Term 1 Final, Song Choice Eval..."
-          style="width:100%;font-size:14px;border:1.5px solid #ccc;border-radius:8px;padding:8px 12px;outline:none;"
-          onkeydown="if(event.key==='Enter')confirmAssessmentName()"
-        />
-        <div id="assessmentNameModalSuggestions" style="margin-top:8px;display:none;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;"></div>
-        <p style="font-size:11px;color:#aaa;margin-top:8px;margin-bottom:0;">You can also select an existing assessment to add this student to it.</p>
+      <div class="modal-body" style="padding:16px 20px;">
+        <div id="asgPrompt" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:12px;">
+          Choose or create an assignment to save this student's scores.
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+          <select id="asgTeacherFilter" class="form-select form-select-sm" style="width:auto;" onchange="renderAssignmentList()"></select>
+          <label style="font-size:12px;color:#666;display:flex;gap:5px;align-items:center;margin:0;">
+            <input type="checkbox" id="asgShowArchived" onchange="renderAssignmentList()"> Show archived
+          </label>
+        </div>
+        <div id="asgList" style="max-height:260px;overflow:auto;"></div>
+        <hr style="margin:16px 0 12px;"/>
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px;"><i class="fas fa-plus" style="color:#27ae60;margin-right:6px;"></i>New assignment</div>
+        <input type="text" id="asgNewName" class="form-control mb-2" placeholder="e.g. T2 - Holiday Duet Song"
+          onkeydown="if(event.key==='Enter')onCreateAssignment()"/>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <select id="asgNewTeacher" class="form-select" style="flex:1;min-width:150px;"></select>
+          <select id="asgNewTemplate" class="form-select" style="flex:2;min-width:200px;"></select>
+        </div>
+        <div style="font-size:11px;color:#888;margin-bottom:8px;">The template is copied into the assignment, so later template edits never change existing scores. Creates a tab named “Name - Teacher”.</div>
+        <div id="asgError" style="font-size:12px;color:#e74c3c;min-height:16px;"></div>
       </div>
-      <div class="modal-footer" style="border:none;padding:10px 16px 16px;gap:8px;">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius:8px;font-size:13px;">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="confirmAssessmentName()" style="border-radius:8px;font-size:13px;font-weight:600;">
-          <i class="fas fa-floppy-disk"></i> Save assessment
-        </button>
+      <div class="modal-footer" style="border:none;padding:6px 16px 16px;gap:8px;">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" id="asgCreateBtn" class="btn btn-primary" onclick="onCreateAssignment()"><i class="fas fa-plus"></i> Create assignment</button>
       </div>
     </div>
   </div>
@@ -1030,20 +1045,15 @@ body{background:var(--light);font-family:'Lato',sans-serif;margin:0;padding:0;}
 
 <!-- ══ SCRIPTS ════════════════════════════════════════════════════ -->
 <script>
-/* ═══════════════════════════════════════════════════
-   Configured for: Hanover Middle School
-   Generated: 2026-04-09
-   District app: HHS Music Department Assessment Portal
-   ═══════════════════════════════════════════════════ */
 /* ═══════════════════════════════════════════════════════
    DEFAULT CONFIG — all editable via admin panel
    ═══════════════════════════════════════════════════════ */
 const DEFAULT_CONFIG = {
   branding:{
-    appName:"Music Department Assessment Portal",
-    appSubtitle:"2025-2026",
-    schoolName:"Hanover Middle School",
-    icon:"fas fa-music",
+    appName:'Music Department Assessment Portal',
+    appSubtitle:'2025-2026',
+    schoolName:'Hanover High School',
+    icon:'fas fa-music',
   },
   // Scale library — each scale has an id, name, and options array
   // options: { label, value (numeric weight), short (button label) }
@@ -1117,9 +1127,9 @@ const DEFAULT_CONFIG = {
       ]
     }
   ],
-  classes:["5","6","7","8"],
-  teachers:["Thornell","Lindsey"],
-  courses:["Band","Chorus"],
+  classes:['1A','2A','1B','5B'],
+  teachers:['Wade','Harden'],
+  courses:['Guitar 1','Guitar 2','Piano','Symphonic Band','Vox Chorus','Concert Chorus'],
   customFields:[],
   metaFields:[
     {id:'studentName',label:'Student',type:'text',placeholder:'Student name...',width:'190px',required:true},
@@ -1128,7 +1138,7 @@ const DEFAULT_CONFIG = {
     {id:'assessDate',label:'Date',type:'date',width:'145px',required:false},
     {id:'teacherName',label:'Teacher',type:'select',placeholder:'',width:'140px',required:false},
   ],
-  driveSettings:{ trackingSheetId:'1T-c1smVOyfZpvViJq_FeLh1hJsvTnReLLzJT1UAW2dI', defaultFolderId:'18AEjSb3ePq5JbGnJbjPFx4Mstt2tgrNQ', configSheetId:'1T-c1smVOyfZpvViJq_FeLh1hJsvTnReLLzJT1UAW2dI', defaultAssessmentName:'', syncInterval:60 },
+  driveSettings:{ trackingSheetId:'1h5EXqBDXVtxNkYWooC5oLgZ54LCoauE8Siuryq-QX4w', defaultFolderId:'18AEjSb3ePq5JbGnJbjPFx4Mstt2tgrNQ', configSheetId:'1h5EXqBDXVtxNkYWooC5oLgZ54LCoauE8Siuryq-QX4w', defaultAssessmentName:'', syncInterval:60 },
   adminPin:'1234',
 };
 
@@ -1316,7 +1326,7 @@ function renderStudentBar(){
     // Course field — dropdown from config.courses list
     if(f.id === 'courseSelect'){
       const opts = (config.courses||[]).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      const input = `<select id="courseSelect" onchange="autoSave();updateSharedSheetBadge();" style="width:${f.width||'170px'}"><option value="">Select course...</option>${opts}</select>`;
+      const input = `<select id="courseSelect" onchange="autoSave()" style="width:${f.width||'170px'}"><option value="">Select course...</option>${opts}</select>`;
       return `<label><i class="fas fa-book-open-reader" style="color:#bbb;margin-right:4px;font-size:11px;"></i>${esc(f.label)}</label>${input}`;
     }
     // Teacher field — dropdown from config.teachers list
@@ -1332,7 +1342,7 @@ function renderStudentBar(){
         ? [...new Set(STUDENT_DB.map(s=>s.cls).filter(Boolean))].sort()
         : config.classes;
       const opts = uniqueClasses.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      const input = `<select id="${f.id}" onchange="autoSave();updateSharedSheetBadge();" style="width:${f.width||'200px'}"><option value="">Select class...</option>${opts}</select>`;
+      const input = `<select id="${f.id}" onchange="autoSave()" style="width:${f.width||'200px'}"><option value="">Select class...</option>${opts}</select>`;
       return `<label><i class="fas fa-users" style="color:#bbb;margin-right:4px;font-size:11px;"></i>${esc(f.label)}</label>${input}`;
     }
     // Remaining field types: date and text
@@ -1617,6 +1627,7 @@ function getFormMeta(){
       const el=document.getElementById(f.id);if(el)m[f.id]=el.value;
     }
   });
+  if(currentAssignment) m.teacherName = currentAssignment.teacher;
   m.comments=document.getElementById('overallComments').value;
   m.customFields = getCustomFieldValues();
   return m;
@@ -1830,10 +1841,10 @@ function saveToHistory(){
       saved: Date.now(),
       template: captureTemplateSnapshot(),
     };
-    localStorage.setItem(id,JSON.stringify(data));
+    ls.set(id.replace(SCHOOL_KEY+'_',''),JSON.stringify(data));
     const keys=JSON.parse(ls.get('hist_keys')||'[]');
     keys.unshift(id);
-    if(keys.length>20){localStorage.removeItem(keys.pop());}
+    if(keys.length>20){ls.remove(keys.pop().replace(SCHOOL_KEY+'_',''));}
     ls.set('hist_keys',JSON.stringify(keys));
   }catch(e){}
 }
@@ -1892,7 +1903,7 @@ function openHistory(){
   else{
     list.innerHTML=keys.map(k=>{
       try{
-        const d=JSON.parse(localStorage.getItem(k)); if(!d)return'';
+        const d=JSON.parse(ls.get(k.replace(SCHOOL_KEY+'_',''))); if(!d)return'';
         const student = d.studentName||'Unnamed';
         const cls     = d.classSelect||'';
         const dt      = d.assessDate||new Date(d.saved).toLocaleDateString();
@@ -1914,7 +1925,7 @@ function openHistory(){
 function closeHistory(){document.getElementById('histModal').classList.remove('open');}
 function loadHistory(key){
   try{
-    const d=JSON.parse(localStorage.getItem(key)); if(!d)return;
+    const d=JSON.parse(ls.get(key.replace(SCHOOL_KEY+'_',''))); if(!d)return;
 
     if(d.template && d.template.sections && d.template.sections.length){
       // History entry has a template snapshot — load directly
@@ -2026,7 +2037,7 @@ function _applyHistoryEntry(d){
   toast(`Assessment loaded${tplName}`, 'fas fa-folder-open');
 }
 function deleteHistory(key,btn){
-  localStorage.removeItem(key);
+  ls.remove(key.replace(SCHOOL_KEY+'_',''));
   const keys=JSON.parse(ls.get('hist_keys')||'[]');
   ls.set('hist_keys',JSON.stringify(keys.filter(k=>k!==key)));
   btn.closest('.hist-row').remove();
@@ -2098,44 +2109,22 @@ function populateRosterSelectors(){
   clsSel.innerHTML = '<option value="">Select class…</option>' +
     classes.map(c=>`<option value="${esc(c)}" ${c===prevCls?'selected':''}>${esc(c)}</option>`).join('');
 
-  // Assessment dropdown — filter to current teacher's tabs, show clean labels
+  // Assessment dropdown — assignments from the registry (value = data tab name)
   const assSel = document.getElementById('rosterAssessSelect');
   const prevAss = assSel.value;
-  const currentTeacher = getFormMeta().teacherName || '';
-  const visibleTabs = knownAssessmentNames.filter(n => {
-    if(!currentTeacher) return true;
-    // Show tabs that contain this teacher's name as a segment
-    return n.includes(' - ' + currentTeacher) || !n.includes(' - ');
-  });
+  const currentTeacher = (currentAssignment && currentAssignment.teacher) || getFormMeta().teacherName || '';
+  const visible = assignments.filter(a=>!a.archived && (!currentTeacher || a.teacher===currentTeacher))
+                             .sort((x,y)=>(y.created||'').localeCompare(x.created||''));
+  assSel.innerHTML = '<option value="">Select assignment…</option>' +
+    visible.map(a=>`<option value="${esc(a.tab)}" ${a.tab===prevAss?'selected':''}>${esc(a.name)}</option>`).join('');
 
-  // Build display labels by stripping all suffixes, showing template if present
-  const tabLabel = (tabName) => {
-    const base = stripTabSuffixes(tabName);
-    const suffix = tabName.slice(base.length); // e.g. " - Harden - Guitar Final Assessment"
-    // Show template portion if it differs from base
-    const tplPart = suffix.replace(currentTeacher ? ` - ${currentTeacher}` : '', '').replace(/^ - /, '');
-    return tplPart ? `${base} — ${tplPart}` : base;
-  };
-
-  assSel.innerHTML = '<option value="">Select assessment…</option>' +
-    visibleTabs.map(n=>`<option value="${esc(n)}" ${n===prevAss?'selected':''}>${esc(tabLabel(n))}</option>`).join('');
-
-  // Pre-select from current form if nothing already chosen
+  // Pre-select the form's assignment if nothing already chosen
   if(!clsSel.value){
     const cls = (document.getElementById('classSelect')||{}).value||'';
     if(cls) clsSel.value = cls;
   }
-  if(!assSel.value){
-    // Try matching the full sheet tab name for current teacher
-    const sheetTab = getSheetTabName();
-    const assessName = getAssessmentName();
-    if(sheetTab && assSel.querySelector(`option[value="${CSS.escape(sheetTab)}"]`)){
-      assSel.value = sheetTab;
-    } else if(assessName){
-      // Fallback: match by assessment name portion
-      const match = visibleTabs.find(t => t === assessName || t.startsWith(assessName + ' - '));
-      if(match) assSel.value = match;
-    }
+  if(!assSel.value && currentAssignment && visible.some(a=>a.id===currentAssignment.id)){
+    assSel.value = currentAssignment.tab;
   }
 
   const newCls  = clsSel.value;
@@ -2408,7 +2397,11 @@ function rosterStartFresh(email){
   const student = STUDENT_DB.find(s=>s.email.toLowerCase()===email.toLowerCase());
   if(!student) return;
 
-  // Reset scores but keep template + assessment name
+  // Make sure the form is on the roster's assignment (applies its frozen template)
+  const _asg = assignments.find(a=>a.tab===rosterAssessment);
+  if(_asg && (!currentAssignment || currentAssignment.id!==_asg.id)) selectAssignment(_asg.id,{fromRoster:true});
+
+  // Reset scores but keep the assignment
   initState();
   // Clear transient fields so previous student's data doesn't bleed through
   const ta = document.getElementById('overallComments');
@@ -2439,10 +2432,6 @@ function rosterStartFresh(email){
       clsEl.value = student.cls;
     }
   }
-
-  // Set assessment name to the roster's selected assessment
-  const anEl = document.getElementById('assessmentName');
-  if(anEl) anEl.value = rosterAssessment;
 
   autoSave();
   renderRosterList();
@@ -2973,6 +2962,159 @@ function populateDriveSettings(){
   const sel=document.getElementById('adminSyncInterval');
   if(sel) sel.value=String(config.driveSettings.syncInterval||60);
 }
+async function migrateOldTabs(){
+  const sharedId = getSharedSheetId();
+  if(!sharedId || !accessToken){
+    toast('Not signed in or no tracking sheet configured','fas fa-triangle-exclamation','#e74c3c');
+    return;
+  }
+
+  const statusEl = document.getElementById('migrateStatus');
+  const log = msg => {
+    if(statusEl){
+      statusEl.style.display='block';
+      statusEl.innerHTML += msg + '<br/>';
+    }
+    console.log('[migrate]', msg);
+  };
+
+  if(statusEl) statusEl.innerHTML = '';
+  log('<i class="fas fa-rotate fa-spin"></i> Fetching sheet tabs…');
+
+  try{
+    // 1. Get all tabs
+    const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}?fields=sheets.properties.title`,{
+      headers:{Authorization:'Bearer '+accessToken}
+    });
+    const meta = await r.json();
+    if(meta.error) throw new Error(meta.error.message);
+
+    const SYSTEM_TABS = new Set(['USERS','Config','CONFIG','_TEMPLATES','Sheet1','Sheet2','Sheet3']);
+    const teachers = (config.teachers||[]);
+
+    // Find tabs that look like old-format (no " - Teacher" suffix)
+    const allTabs = (meta.sheets||[]).map(s=>s.properties.title);
+    const oldTabs = allTabs.filter(t => {
+      if(SYSTEM_TABS.has(t) || t.startsWith('_')) return false;
+      // If it already ends with a known teacher suffix, skip it
+      return !teachers.some(tc => t.endsWith(' - '+tc));
+    });
+
+    if(!oldTabs.length){
+      log('✓ No old-format tabs found — all tabs already use per-teacher format.');
+      return;
+    }
+
+    log(`Found ${oldTabs.length} tab(s) to migrate: ${oldTabs.map(t=>`"${t}"`).join(', ')}`);
+
+    let totalMoved = 0;
+
+    for(const tabName of oldTabs){
+      log(`<br/>Processing tab: <strong>${tabName}</strong>`);
+
+      // 2. Fetch all rows from this tab
+      const tr = await fetch(
+        `https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(tabName)}`,
+        {headers:{Authorization:'Bearer '+accessToken}}
+      );
+      const td = await tr.json();
+      const allRows = td.values || [];
+      if(allRows.length < 2){ log('&nbsp;&nbsp;→ Empty or header-only, skipping.'); continue; }
+
+      const hdr = allRows[0];
+      const dataRows = allRows.slice(1).filter(r => r.some(c=>c));
+      const teacherColIdx = hdr.findIndex(h=>(h||'').toLowerCase()==='teacher');
+
+      if(teacherColIdx < 0){
+        log('&nbsp;&nbsp;→ No Teacher column found, skipping.');
+        continue;
+      }
+
+      // 3. Group rows by teacher
+      const byTeacher = {};
+      dataRows.forEach(row => {
+        const teacher = (row[teacherColIdx]||'').trim() || 'Unknown';
+        if(!byTeacher[teacher]) byTeacher[teacher] = [];
+        byTeacher[teacher].push(row);
+      });
+
+      log(`&nbsp;&nbsp;→ ${dataRows.length} rows across ${Object.keys(byTeacher).length} teacher(s): ${Object.keys(byTeacher).join(', ')}`);
+
+      // 4. Write each teacher's rows to their own tab
+      for(const [teacher, rows] of Object.entries(byTeacher)){
+        const newTabName = `${tabName} - ${teacher}`;
+
+        // Ensure the new tab exists
+        await ensureTab(sharedId, newTabName);
+
+        // Fetch existing header of new tab (may already have rows from previous saves)
+        const existingHr = await fetch(
+          `https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(newTabName+'!1:1')}`,
+          {headers:{Authorization:'Bearer '+accessToken}}
+        );
+        const existingHd = await existingHr.json();
+        const existingHdr = (existingHd.values && existingHd.values[0]) || [];
+
+        // Write header if tab is empty, otherwise use existing header
+        const targetHdr = existingHdr.length ? existingHdr : hdr;
+        if(!existingHdr.length){
+          await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(newTabName+'!A1')}?valueInputOption=USER_ENTERED`,{
+            method:'PUT',
+            headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
+            body: JSON.stringify({range:`${newTabName}!A1`,majorDimension:'ROWS',values:[hdr]})
+          });
+        }
+
+        // Map each row to target header columns by name
+        const mappedRows = rows.map(row => {
+          const mapped = new Array(targetHdr.length).fill('');
+          hdr.forEach((col, i) => {
+            const targetIdx = targetHdr.findIndex(h=>(h||'').toLowerCase()===(col||'').toLowerCase());
+            if(targetIdx >= 0) mapped[targetIdx] = row[i] || '';
+          });
+          return mapped;
+        });
+
+        // Check for existing rows (by email) to avoid duplicates
+        const emailColIdx = targetHdr.findIndex(h=>(h||'').toLowerCase()==='email');
+        const existingDataR = await fetch(
+          `https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(newTabName)}`,
+          {headers:{Authorization:'Bearer '+accessToken}}
+        );
+        const existingData = await existingDataR.json();
+        const existingRows = (existingData.values||[]).slice(1);
+        const existingEmails = new Set(existingRows.map(r=>(r[emailColIdx]||'').toLowerCase()));
+
+        const newRows = mappedRows.filter(r => {
+          const email = (r[emailColIdx]||'').toLowerCase();
+          return !email || !existingEmails.has(email);
+        });
+        const skipped = mappedRows.length - newRows.length;
+
+        if(newRows.length){
+          await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(newTabName+'!A1')}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,{
+            method:'POST',
+            headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
+            body: JSON.stringify({majorDimension:'ROWS',values:newRows})
+          });
+        }
+
+        log(`&nbsp;&nbsp;→ "${newTabName}": ${newRows.length} row(s) migrated${skipped?' ('+skipped+' already existed, skipped)':''}.`);
+        totalMoved += newRows.length;
+      }
+    }
+
+    log(`<br/><strong style="color:#27ae60;">✓ Migration complete — ${totalMoved} total row(s) moved.</strong>`);
+    log(`Original tabs left intact as backup. You can delete them manually in Google Sheets once verified.`);
+    toast('Migration complete','fas fa-code-branch','#27ae60');
+    fetchAssessmentNames();
+
+  }catch(e){
+    log(`<span style="color:#e74c3c;">✗ Error: ${esc(e.message||String(e))}</span>`);
+    toast('Migration failed: '+(e.message||e),'fas fa-triangle-exclamation','#e74c3c');
+  }
+}
+
 function saveDriveSettings(){
   config.driveSettings.trackingSheetId=document.getElementById('adminTrackId').value.trim();
   config.driveSettings.defaultFolderId=document.getElementById('adminFolderId').value.trim();
@@ -2988,7 +3130,7 @@ function saveDriveSettings(){
   // Update shared sheet badge visibility
   updateSharedSheetBadge();
   // Restart timer with new interval
-  if(accessToken){ startSyncTimer(); fetchAssessmentNames(); }
+  if(accessToken){ startSyncTimer(); fetchAssessmentNames(); loadAssignments(); }
   toast('Drive settings saved','fas fa-check-circle','#27ae60');
 }
 
@@ -3105,8 +3247,13 @@ async function pullConfigFromSheet(silent=false){
       !['scale_standard','scale_frequency','scale_yesno','scale_effort'].includes(s.id) &&
       !s.id.startsWith('scale_migrated')
     );
+    const prevDrive = Object.assign({}, config.driveSettings||{});
     config=JSON.parse(raw);
+    config.driveSettings = config.driveSettings || {};
     config.driveSettings.configSheetId = sheetId;
+    // The tracking sheet belongs to THIS school's app — never take it from a pulled config
+    // (a config pushed from another school's app must not redirect this one)
+    config.driveSettings.trackingSheetId = USERS_SHEET_ID;
     migrateConfig(); // ensure built-in scales exist after loading config from sheet
     // Re-add any local custom scales that the sheet config doesn't have
     localCustomScales.forEach(ls=>{
@@ -3114,6 +3261,7 @@ async function pullConfigFromSheet(silent=false){
     });
     saveConfig(); initState(); render();
     populateAdminSections(); populateAdminClasses(); populateDriveSettings();
+    loadAssignments();
     if(!silent) setStatus('Connected','ok');
     if(!silent) toast('Config pulled from Google Sheet','fas fa-download','#27ae60');
   }catch(e){
@@ -3219,6 +3367,7 @@ async function fetchUserInfo(silent=false){
     document.getElementById('btnLoadDrive').style.display='inline-flex';
     updateSharedSheetBadge();
     fetchAssessmentNames();
+    loadAssignments();
     loadStudentsFromSheet(true);
     // Always pull config from the district sheet on sign-in.
     // Uses the stored configSheetId, falling back to the hardcoded CONFIG_SHEET_ID
@@ -3238,20 +3387,14 @@ async function fetchUserInfo(silent=false){
 function updateSharedSheetBadge(){
   const badge = document.getElementById('sharedSheetBadge');
   if(badge) badge.style.display = getSharedSheetId() ? 'inline-flex' : 'none';
-  // Show the actual tab name that will be written to
   const hint = document.getElementById('sheetTabHint');
   if(hint){
-    const tabName = getSheetTabName();
-    const teacher = getFormMeta().teacherName || '';
-    if(tabName && teacher){
-      hint.innerHTML = `→ saves to tab <strong style="color:#1a73e8;">${esc(tabName)}</strong>`;
-      hint.style.color = '#555';
-    } else if(tabName && !teacher){
-      hint.innerHTML = `→ tab will be <strong>${esc(tabName)}</strong> — <span style="color:#e67e22;">select a teacher to namespace by teacher</span>`;
+    if(currentAssignment){
+      hint.innerHTML = `→ saves to tab <strong style="color:#1a73e8;">${esc(currentAssignment.tab)}</strong>`;
       hint.style.color = '#555';
     } else {
-      hint.textContent = 'Each unique assessment+teacher+template combination gets its own tab.';
-      hint.style.color = '#aaa';
+      hint.innerHTML = 'No assignment selected — choose or create one to save.';
+      hint.style.color = '#e67e22';
     }
   }
 }
@@ -3332,10 +3475,304 @@ function signOut(){
    Students in multiple courses get separate rows (same email, different class).
    ═══════════════════════════════════════════════════════════════ */
 
+/* ═══ ASSIGNMENTS ══════════════════════════════════════════════
+   An assignment = one named piece of work given by one teacher with a FROZEN
+   copy of the template (items, scales, custom fields). It owns exactly one data tab.
+   Registry lives on the hidden "_ASSIGNMENTS" tab of the tracking sheet.
+   Columns: ID | Name | Teacher | Tab | Template | Created | Archived | Snapshot(JSON)
+   ══════════════════════════════════════════════════════════════ */
+const ASSIGN_TAB    = '_ASSIGNMENTS';
+const ASSIGN_HEADER = ['ID','Name','Teacher','Tab','Template','Created','Archived','Snapshot'];
+let assignments       = [];
+let currentAssignment = null;
+let _assignLoading    = null;
+
+const _clone = o => JSON.parse(JSON.stringify(o));
+
+function snapshotFromConfig(){
+  return { sections:_clone(config.sections), scales:_clone(config.scales||DEFAULT_CONFIG.scales),
+           defaultScaleId:config.defaultScaleId||'scale_standard', customFields:_clone(config.customFields||[]) };
+}
+function snapshotFromTemplate(t){
+  return { sections:_clone(t.sections), scales:_clone(t.scales||DEFAULT_CONFIG.scales),
+           defaultScaleId:t.defaultScaleId||'scale_standard', customFields:_clone(t.customFields||[]) };
+}
+/* Apply only what defines the form — never teachers/classes/branding (those are district settings) */
+function applyAssignmentSnapshot(snap, opts={}){
+  if(!snap || !snap.sections) return;
+  const oldState = opts.keepState ? _clone(state) : null;
+  const oldCf    = opts.keepState ? getCustomFieldValues() : null;
+  config.sections       = _clone(snap.sections);
+  if(snap.scales)         config.scales = _clone(snap.scales);
+  if(snap.defaultScaleId) config.defaultScaleId = snap.defaultScaleId;
+  config.customFields   = _clone(snap.customFields||[]);
+  migrateConfig(); saveConfig(); initState();
+  if(oldState) getAllItems().forEach(i=>{ if(oldState[i.id]) state[i.id]=oldState[i.id]; });
+  render(); renderCustomFieldsBar();
+  if(oldCf) setCustomFieldValues(oldCf);
+}
+function _snapSig(s){ return JSON.stringify([s.sections,s.defaultScaleId,s.customFields]); }
+
+function _rowToAssignment(r){
+  let snap=null; try{ snap = r[7] ? JSON.parse(r[7]) : null; }catch(e){}
+  return { id:r[0]||'', name:r[1]||'', teacher:r[2]||'', tab:r[3]||'', template:r[4]||'',
+           created:r[5]||'', archived:/^(true|yes|1|archived)$/i.test((r[6]||'').trim()), snapshot:snap };
+}
+
+async function loadAssignments(){
+  if(_assignLoading) return _assignLoading;
+  const sharedId = getSharedSheetId();
+  if(!sharedId || !accessToken) return;
+  _assignLoading = (async()=>{
+    try{
+      const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(ASSIGN_TAB+'!A:H')}`,
+        {headers:{Authorization:'Bearer '+accessToken}});
+      const d = await r.json();
+      assignments = d.error ? [] : (d.values||[]).slice(1).map(_rowToAssignment).filter(a=>a.id && a.tab);
+    }catch(e){ console.info('loadAssignments:', e.message); updateAssignmentUI(); return; }
+    // Re-attach the assignment this browser was last using
+    let id = currentAssignment ? currentAssignment.id : (ls.get('current_assignment')||'');
+    const a = assignments.find(x=>x.id===id);
+    if(a){
+      currentAssignment = a;
+      if(a.snapshot && _snapSig(a.snapshot) !== _snapSig(snapshotFromConfig()))
+        applyAssignmentSnapshot(a.snapshot, {keepState:true});   // config pull may have replaced the form
+    } else if(currentAssignment){ currentAssignment = null; }
+    updateAssignmentUI();
+    if(rosterOpen) populateRosterSelectors();
+    if(document.getElementById('assignmentModal')?.classList.contains('show')) renderAssignmentList();
+  })().finally(()=>{ _assignLoading=null; });
+  return _assignLoading;
+}
+
+function updateAssignmentUI(){
+  const an = document.getElementById('assessmentName');
+  if(an && currentAssignment) an.value = currentAssignment.name;
+  const t = document.getElementById('teacherName');
+  if(t && currentAssignment) t.value = currentAssignment.teacher;
+  const lbl = document.getElementById('asgTemplateLabel');
+  if(lbl) lbl.textContent = currentAssignment ? ('Template: '+(currentAssignment.template||'—')) : '';
+  updateSharedSheetBadge();
+}
+
+function selectAssignment(id, opts={}){
+  const a = assignments.find(x=>x.id===id);
+  if(!a) return false;
+  currentAssignment = a;
+  ls.set('current_assignment', a.id);
+  if(!opts.noApply && a.snapshot) applyAssignmentSnapshot(a.snapshot);
+  updateAssignmentUI();
+  if(!opts.fromRoster && rosterOpen){
+    populateRosterSelectors();
+    const sel = document.getElementById('rosterAssessSelect');
+    if(sel && sel.value !== a.tab){ sel.value = a.tab; onRosterAssessChange(); }
+  }
+  autoSave();
+  return true;
+}
+
+async function _sheetTitles(sharedId){
+  const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}?fields=sheets.properties.title`,
+    {headers:{Authorization:'Bearer '+accessToken}});
+  const d = await r.json();
+  if(d.error) throw new Error(d.error.message||'Could not read sheet');
+  return (d.sheets||[]).map(s=>s.properties.title);
+}
+function _cleanTabName(s){ return s.replace(/[\[\]\*\?:\/\\]/g,'').replace(/\s+/g,' ').trim().slice(0,90); }
+
+async function createAssignment(name, teacher, tplIndex){
+  const sharedId = getSharedSheetId();
+  if(!sharedId) throw new Error('No tracking sheet configured');
+  if(!accessToken) throw new Error('Not signed in to Google');
+  name = name.trim();
+  const tpls = getTemplates();
+  const tpl  = (tplIndex!=='' && tplIndex!=null) ? tpls[+tplIndex] : null;
+  const snapshot = tpl ? snapshotFromTemplate(tpl) : snapshotFromConfig();
+  const tplName  = tpl ? tpl.name : (getCurrentTemplateName() || name);
+  const snapStr  = JSON.stringify(snapshot);
+  if(snapStr.length > 49000) throw new Error('Template is too large to store as an assignment');
+
+  // Unique, readable tab name: "{Name} - {Teacher}"
+  const titles = (await _sheetTitles(sharedId)).map(t=>t.toLowerCase());
+  const taken  = new Set([...titles, ...assignments.map(a=>a.tab.toLowerCase())]);
+  const baseTab = _cleanTabName(`${name} - ${teacher}`);
+  let tab = baseTab, n = 2;
+  while(taken.has(tab.toLowerCase())) tab = `${baseTab} (${n++})`;
+
+  // Apply the frozen form FIRST so the tab header is built from it, then create the tab
+  applyAssignmentSnapshot(snapshot);
+  await ensureTab(sharedId, ASSIGN_TAB, ASSIGN_HEADER);
+  await ensureTab(sharedId, tab, buildSharedHeader());
+
+  const a = { id:'a_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+              name, teacher, tab, template:tplName, created:new Date().toISOString().slice(0,10),
+              archived:false, snapshot };
+  const resp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(ASSIGN_TAB+'!A1')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{
+    method:'POST', headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
+    body: JSON.stringify({majorDimension:'ROWS', values:[[a.id,a.name,a.teacher,a.tab,a.template,a.created,'',snapStr]]})
+  });
+  const rd = await resp.json();
+  if(rd.error) throw new Error(rd.error.message||'Could not save assignment');
+  assignments.push(a);
+  selectAssignment(a.id, {noApply:true});
+  return a;
+}
+
+async function setAssignmentArchived(id, flag){
+  const sharedId = getSharedSheetId(); if(!sharedId||!accessToken) return false;
+  const a = assignments.find(x=>x.id===id); if(!a) return false;
+  const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(ASSIGN_TAB+'!A:A')}`,
+    {headers:{Authorization:'Bearer '+accessToken}});
+  const d = await r.json();
+  const idx = (d.values||[]).findIndex(row=>row[0]===id);
+  if(idx<0) return false;
+  const range = `${ASSIGN_TAB}!G${idx+1}`;
+  const w = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(range)}?valueInputOption=RAW`,{
+    method:'PUT', headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
+    body: JSON.stringify({range, majorDimension:'ROWS', values:[[flag?'archived':'']]})
+  });
+  const wd = await w.json(); if(wd.error) throw new Error(wd.error.message);
+  a.archived = !!flag;
+  if(flag && currentAssignment && currentAssignment.id===id){ currentAssignment=null; ls.remove('current_assignment'); }
+  return true;
+}
+
+/* ── Assignment picker modal ─────────────────────────────────── */
+function openAssignmentModal(promptToSave=false){
+  _pendingSaveAfterName = !!promptToSave;
+  const modalEl = document.getElementById('assignmentModal');
+  modalEl.style.zIndex = '5000';
+  document.getElementById('asgPrompt').style.display = promptToSave ? 'block' : 'none';
+  const teachers = config.teachers||[];
+  const cur = (currentAssignment&&currentAssignment.teacher) || (getFormMeta().teacherName||'');
+  const opts = t => teachers.map(x=>`<option value="${esc(x)}" ${x===t?'selected':''}>${esc(x)}</option>`).join('');
+  document.getElementById('asgTeacherFilter').innerHTML = `<option value="">All teachers</option>${opts(cur)}`;
+  document.getElementById('asgNewTeacher').innerHTML = `<option value="">Select teacher…</option>${opts(cur)}`;
+  document.getElementById('asgNewTemplate').innerHTML =
+    `<option value="">Current form (as it is now)</option>` +
+    getTemplates().map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join('');
+  document.getElementById('asgNewName').value = '';
+  document.getElementById('asgError').textContent = '';
+  renderAssignmentList();
+  bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  if(!assignments.length) loadAssignments();
+}
+function renderAssignmentList(){
+  const box = document.getElementById('asgList'); if(!box) return;
+  const tf = document.getElementById('asgTeacherFilter').value;
+  const showArch = document.getElementById('asgShowArchived').checked;
+  const list = assignments.filter(a=>(showArch||!a.archived) && (!tf||a.teacher===tf))
+                          .sort((x,y)=>(y.created||'').localeCompare(x.created||''));
+  if(!list.length){
+    box.innerHTML = `<div style="font-size:13px;color:#888;padding:10px 2px;">${assignments.length?'No assignments match this filter.':'No assignments yet — create the first one below.'}</div>`;
+    return;
+  }
+  box.innerHTML = list.map(a=>{
+    const active = currentAssignment && currentAssignment.id===a.id;
+    return `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid ${active?'#1a73e8':'#e3e3e3'};border-radius:10px;margin-bottom:6px;${a.archived?'opacity:.55;':''}">
+      <div style="flex:1;min-width:0;cursor:pointer;" onclick="chooseAssignment('${a.id}')">
+        <div style="font-weight:700;font-size:14px;">${esc(a.name)} ${active?'<span style="font-size:11px;color:#1a73e8;">· current</span>':''}</div>
+        <div style="font-size:12px;color:#777;">${esc(a.teacher)} · ${esc(a.template)} · ${esc(a.created)}</div>
+      </div>
+      <button class="btn btn-sm btn-primary" onclick="chooseAssignment('${a.id}')">Open</button>
+      <button class="btn btn-sm btn-outline-secondary" title="${a.archived?'Restore':'Archive'}" onclick="toggleArchiveAssignment('${a.id}')">
+        <i class="fas fa-${a.archived?'box-open':'box-archive'}"></i></button>
+    </div>`;
+  }).join('');
+}
+function chooseAssignment(id){
+  if(!selectAssignment(id)) return;
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('assignmentModal')).hide();
+  const a = assignments.find(x=>x.id===id);
+  toast(`Assignment: ${a.name}`,'fas fa-clipboard-list','#1a73e8');
+  _afterAssignmentChosen();
+}
+function _afterAssignmentChosen(){
+  if(_pendingSaveAfterName){
+    _pendingSaveAfterName = false;
+    const m = getFormMeta();
+    if(m.studentName && m.studentName.trim()) saveToSharedSheet(false);
+  }
+}
+async function toggleArchiveAssignment(id){
+  const a = assignments.find(x=>x.id===id); if(!a) return;
+  try{
+    await setAssignmentArchived(id, !a.archived);
+    renderAssignmentList(); updateAssignmentUI();
+    if(rosterOpen) populateRosterSelectors();
+  }catch(e){ document.getElementById('asgError').textContent = 'Could not update: '+(e.message||e); }
+}
+async function onCreateAssignment(){
+  const err = document.getElementById('asgError'); err.textContent = '';
+  const name = document.getElementById('asgNewName').value.trim();
+  const teacher = document.getElementById('asgNewTeacher').value;
+  const tplIdx = document.getElementById('asgNewTemplate').value;
+  if(!name){ err.textContent='Enter a name for the assignment.'; return; }
+  if(!teacher){ err.textContent='Select a teacher.'; return; }
+  const btn = document.getElementById('asgCreateBtn'); btn.disabled = true;
+  try{
+    const a = await createAssignment(name, teacher, tplIdx);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('assignmentModal')).hide();
+    toast(`Created "${a.name}" → tab "${a.tab}"`,'fas fa-clipboard-check','#27ae60');
+    _afterAssignmentChosen();
+  }catch(e){ err.textContent = 'Could not create assignment: '+(e.message||e); }
+  finally{ btn.disabled = false; }
+}
+
+/* ── One-time import of existing tabs into the registry (admin) ── */
+async function importLegacyTabs(){
+  const box = document.getElementById('importStatus');
+  const log = m=>{ box.style.display='block'; box.innerHTML += m+'<br/>'; };
+  box.innerHTML=''; 
+  const sharedId = getSharedSheetId();
+  if(!sharedId||!accessToken){ log('Sign in and set the tracking sheet first.'); return; }
+  try{
+    await loadAssignments();
+    const titles = await _sheetTitles(sharedId);
+    const SYSTEM = new Set(['users','config','_templates','sheet1','sheet2','sheet3']);
+    const known = new Set(assignments.map(a=>a.tab.toLowerCase()));
+    const todo = titles.filter(t=>!SYSTEM.has(t.toLowerCase()) && !t.startsWith('_') && !known.has(t.toLowerCase()));
+    if(!todo.length){ log('Nothing to import — every tab is already an assignment.'); return; }
+    const tpls = getTemplates();
+    const newRows = []; let skipped = 0;
+    for(const tab of todo){
+      const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(tab+'!1:2')}`,
+        {headers:{Authorization:'Bearer '+accessToken}});
+      const d = await r.json(); const rows = d.values||[];
+      const hdr = rows[0]||[]; const first = rows[1]||[];
+      const col = n => hdr.findIndex(h=>(h||'').toLowerCase().trim()===n.toLowerCase());
+      const tplName = col('Template')>=0 ? (first[col('Template')]||'') : '';
+      const teacher = (col('Teacher')>=0 && first[col('Teacher')]) || (config.teachers||[]).find(t=>tab.includes(' - '+t)) || '';
+      const tpl = tpls.find(t=>t.name.toLowerCase().trim()===tplName.toLowerCase().trim());
+      if(!tpl || !teacher){ skipped++; log(`<span style="color:#e67e22;">Skipped "${esc(tab)}" — ${!tpl?'template not recognised':'teacher not found'}.</span>`); continue; }
+      const snap = snapshotFromTemplate(tpl);
+      const base = stripTabSuffixes(tab) || tab;
+      newRows.push([ 'a_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), base, teacher, tab, tpl.name,
+                     new Date().toISOString().slice(0,10), '', JSON.stringify(snap) ]);
+      log(`Imported "${esc(tab)}" → ${esc(base)} · ${esc(teacher)} · ${esc(tpl.name)}`);
+    }
+    if(newRows.length){
+      await ensureTab(sharedId, ASSIGN_TAB, ASSIGN_HEADER);
+      const w = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(ASSIGN_TAB+'!A1')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{
+        method:'POST', headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
+        body: JSON.stringify({majorDimension:'ROWS', values:newRows})
+      });
+      const wd = await w.json(); if(wd.error) throw new Error(wd.error.message);
+    }
+    log(`<strong style="color:#27ae60;">✓ ${newRows.length} imported, ${skipped} skipped.</strong> Skipped tabs stay readable via Open but need a recognised template to become assignments.`);
+    await loadAssignments();
+  }catch(e){ log(`<span style="color:#e74c3c;">✗ ${esc(e.message||String(e))}</span>`); }
+}
+
 function getAssessmentName(){
   return (document.getElementById('assessmentName')||{}).value?.trim() || '';
 }
 
+// Tab name used in the sheet — appends teacher name so each teacher gets their own tab
+// e.g. "Final Assessment 2026 - Harden"
+// This keeps different teachers' templates from colliding in the same tab
+// Strip all known teacher and template suffixes from a tab name to get the base assessment name
+// Handles any combination of "- Teacher", "- Template", "- Teacher - Template" suffixes
 function stripTabSuffixes(name){
   if(!name) return '';
   let prev = '';
@@ -3357,19 +3794,8 @@ function stripTabSuffixes(name){
 }
 
 function getSheetTabName(){
-  const assessment = getAssessmentName();
-  if(!assessment) return '';
-  const teacher  = getFormMeta().teacherName || '';
-  const tplName  = getCurrentTemplateName() || '';
-
-  // Strip any existing suffixes to get clean base name
-  const base = stripTabSuffixes(assessment);
-
-  // Build: "{Assessment} - {Teacher} - {Template}"
-  const parts = [base];
-  if(teacher)  parts.push(teacher);
-  if(tplName && tplName !== base) parts.push(tplName);
-  return parts.join(' - ');
+  // The tab belongs to the assignment — no name parsing
+  return currentAssignment ? currentAssignment.tab : '';
 }
 
 function getSharedSheetId(){
@@ -3424,8 +3850,20 @@ function buildSharedHeader(){
   ];
 }
 
+/* Returns the name of the currently active template by matching sections */
+function getCurrentTemplateName(){
+  if(currentAssignment) return currentAssignment.template || currentAssignment.name;
+  const tpls = getTemplates();
+  const currentItems = getAllItems().map(i=>i.label).join('|');
+  const match = tpls.find(tpl=>{
+    const tplItems = tpl.sections.flatMap(s=>s.subsections.flatMap(ss=>ss.items)).map(i=>i.label).join('|');
+    return tplItems === currentItems;
+  });
+  return match ? match.name : (getAssessmentName() || '');
+}
+
 /* ── Ensure the tab exists; return its sheetId (numeric) ─────── */
-async function ensureTab(spreadsheetId, tabName){
+async function ensureTab(spreadsheetId, tabName, headerRow){
   // Fetch current sheet metadata
   const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties`,{
     headers:{Authorization:'Bearer '+accessToken}
@@ -3462,7 +3900,7 @@ async function ensureTab(spreadsheetId, tabName){
   await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(tabName)}!A1?valueInputOption=USER_ENTERED`,{
     method:'PUT',
     headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
-    body: JSON.stringify({range:`${tabName}!A1`,majorDimension:'ROWS',values:[buildSharedHeader()]})
+    body: JSON.stringify({range:`${tabName}!A1`,majorDimension:'ROWS',values:[headerRow||buildSharedHeader()]})
   });
 
   // Format header row
@@ -3621,12 +4059,11 @@ async function saveToSharedSheet(silent=false){
     if(!silent) toast('Not signed in to Google','fas fa-triangle-exclamation','#e74c3c');
     return false;
   }
-  const tabName = getSheetTabName();
-  if(!tabName){
-    // No assessment name — show the prompt modal instead of silently failing
-    promptAssessmentName();
+  if(!currentAssignment){
+    if(!silent) openAssignmentModal(true);
     return false;
   }
+  const tabName = currentAssignment.tab;
 
   setStatus('Saving...','busy');
   try{
@@ -3665,51 +4102,7 @@ async function saveToSharedSheet(silent=false){
   }
 }
 
-function promptAssessmentName(){
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('assessmentNameModal'));
-  document.getElementById('assessmentNameModal').style.zIndex = '5000';
-  // Pre-fill with existing value if any
-  const inp = document.getElementById('assessmentNameModalInput');
-  if(inp){
-    inp.value = getAssessmentName();
-    setTimeout(()=>inp.focus(), 300);
-  }
-  // Populate suggestions from known assessment names
-  const sugg = document.getElementById('assessmentNameModalSuggestions');
-  if(sugg && knownAssessmentNames.length){
-    sugg.innerHTML = knownAssessmentNames.map(n=>`
-      <div onclick="document.getElementById('assessmentNameModalInput').value='${n.replace(/'/g,"\\'")}'"
-        style="padding:8px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid #f5f5f5;display:flex;align-items:center;gap:8px;"
-        onmouseover="this.style.background='#fffdf5'" onmouseout="this.style.background='white'">
-        <i class="fas fa-table" style="color:#aaa;font-size:11px;"></i>${esc(n)}
-      </div>`).join('');
-    sugg.style.display='block';
-  }
-  _pendingSaveAfterName = true;
-  // Highlight the assessment name field in the bar
-  const barInp = document.getElementById('assessmentName');
-  if(barInp){ barInp.style.borderColor='#e74c3c'; barInp.style.boxShadow='0 0 0 2px rgba(231,76,60,.2)'; }
-  modal.show();
-}
-
-function confirmAssessmentName(){
-  const inp = document.getElementById('assessmentNameModalInput');
-  const name = (inp?.value||'').trim();
-  if(!name){ inp.style.borderColor='#e74c3c'; inp.focus(); return; }
-  // Apply to the bar field
-  const barInp = document.getElementById('assessmentName');
-  if(barInp){
-    barInp.value = name;
-    barInp.style.borderColor='';
-    barInp.style.boxShadow='';
-  }
-  bootstrap.Modal.getOrCreateInstance(document.getElementById('assessmentNameModal')).hide();
-  if(_pendingSaveAfterName){
-    _pendingSaveAfterName = false;
-    saveToSharedSheet(false); // retry the save now that we have a name
-  }
-  autoSave();
-}
+function promptAssessmentName(){ openAssignmentModal(true); }
 
 /* ── Check if all items are scored → auto-save ───────────────── */
 function checkAutoComplete(){
@@ -3727,8 +4120,8 @@ function checkAutoComplete(){
       window._autoCompleteFired = false; // allow retry once student is selected
       return;
     }
-    if(!getAssessmentName()){
-      promptAssessmentName();
+    if(!currentAssignment){
+      openAssignmentModal(true);
       return;
     }
     saveToSharedSheet(true).then(ok=>{
@@ -3792,7 +4185,8 @@ async function backgroundSync(){
 }
 
 /* ── Assessment name suggestions (from sheet tabs) ───────────── */
-let knownAssessmentNames = [];
+let knownAssessmentNames        = []; // full tab names including teacher suffix
+let knownAssessmentNamesDisplay = []; // stripped names for the assessment input dropdown
 async function fetchAssessmentNames(){
   const sharedId = getSharedSheetId();
   if(!sharedId||!accessToken) return;
@@ -3906,6 +4300,8 @@ async function loadTabStudents(sharedId, tabName){
 
 function loadStudentRow(row, tabName){
   closeHistory();
+  const asg = assignments.find(a=>a.tab.toLowerCase()===(tabName||'').toLowerCase());
+  if(asg && asg.snapshot) selectAssignment(asg.id,{fromRoster:true});
   initState();
 
   // Clear transient fields before restoring so previous student's data doesn't bleed through
@@ -3951,7 +4347,7 @@ function loadStudentRow(row, tabName){
   let switchedTemplate = false;
 
   // Step 1: Match by stored template name
-  if(storedTemplateName){
+  if(!asg && storedTemplateName){
     const byName = tpls.find(t => t.name.toLowerCase().trim() === storedTemplateName.toLowerCase().trim());
     if(byName && byName.sections.length > 0){
       const currentItems = all.map(i=>i.label).join('|');
@@ -3966,7 +4362,7 @@ function loadStudentRow(row, tabName){
   }
 
   // Step 2: Match by tab name against template assessmentName
-  if(!switchedTemplate){
+  if(!asg && !switchedTemplate){
     const byAssessName = tpls.find(tpl =>
       tpl.assessmentName && tpl.assessmentName.toLowerCase().trim() === tabName.toLowerCase().trim()
     );
@@ -3983,7 +4379,7 @@ function loadStudentRow(row, tabName){
   }
 
   // Step 3: Header-based matching as final fallback
-  if(!switchedTemplate && hdr.length > 6){
+  if(!asg && !switchedTemplate && hdr.length > 6){
     const matchingTpl = tpls.find(tpl=>{
       const tplItems = tpl.sections.flatMap(s=>s.subsections.flatMap(ss=>ss.items));
       if(!tplItems.length) return false;
@@ -4047,7 +4443,7 @@ function loadStudentRow(row, tabName){
 
   // Set assessment name — strip all suffixes so field shows base name only
   const anEl=document.getElementById('assessmentName');
-  if(anEl) anEl.value = stripTabSuffixes(tabName);
+  if(anEl) anEl.value = asg ? asg.name : stripTabSuffixes(tabName);
   renderAssessment(); updateSummary(); autoSave();
   resetAutoComplete();
   toast(`Loaded: ${row[0]||'student'} from "${tabName}"`,'fas fa-folder-open');
@@ -4107,14 +4503,15 @@ function showConfirm({ title='Are you sure?', body='', okLabel='Confirm', okClas
    Sheet: 1h5EXqBDXVtxNkYWooC5oLgZ54LCoauE8Siuryq-QX4w
    Columns: A=Email, B=Name, C=Grade, D=Class
    ═══════════════════════════════════════════════════════════════ */
-const USERS_SHEET_ID = '1T-c1smVOyfZpvViJq_FeLh1hJsvTnReLLzJT1UAW2dI';
+const USERS_SHEET_ID  = '1h5EXqBDXVtxNkYWooC5oLgZ54LCoauE8Siuryq-QX4w';
 // Hardcoded district config sheet — all teachers pull from here on sign-in
 // Set this to the same sheet used in Admin → Drive Settings → Config Sheet ID
-const CONFIG_SHEET_ID = '1T-c1smVOyfZpvViJq_FeLh1hJsvTnReLLzJT1UAW2dI';
+const CONFIG_SHEET_ID = '1h5EXqBDXVtxNkYWooC5oLgZ54LCoauE8Siuryq-QX4w';
 // District Drive folder — all school sheets created by the setup wizard land here
 const DISTRICT_FOLDER_ID = '18AEjSb3ePq5JbGnJbjPFx4Mstt2tgrNQ';
-// School-specific localStorage namespace
-const SCHOOL_KEY = 'hms';
+// School-specific localStorage namespace — prevents HHS and HMS from sharing data
+// when both are served from mharden-hhs.github.io
+const SCHOOL_KEY = 'hhs'; // wizard sets this to 'hms' etc. for other schools
 const ls = {
   get:    k => localStorage.getItem(SCHOOL_KEY+'_'+k),
   set:    (k,v) => localStorage.setItem(SCHOOL_KEY+'_'+k, v),
@@ -4544,7 +4941,9 @@ function applyTemplate(tpl, silent=false){
   applyBranding();
   const anEl = document.getElementById('assessmentName');
   if(anEl && tpl.assessmentName) anEl.value = tpl.assessmentName;
-  if(!silent) toast(`Template "${tpl.name}" loaded`,'fas fa-layer-group','#7b1fa2');
+  if(currentAssignment){ currentAssignment=null; ls.remove('current_assignment'); }
+  updateSharedSheetBadge();
+  if(!silent) toast(`Template "${tpl.name}" loaded — choose or create an assignment before saving`,'fas fa-layer-group','#7b1fa2');
 }
 
 /* ── Save current form as a new template ──────────────────────── */
@@ -5321,6 +5720,14 @@ async function runSetupExport(){
     icon:${JSON.stringify(setupData.icon||'fas fa-music')},
   },`;
 
+    // Replace SCHOOL_KEY so each school has its own localStorage namespace
+    const schoolSlug = (setupData.schoolName||'school').toLowerCase()
+      .replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'').slice(0,12);
+    src = src.replace(
+      /const SCHOOL_KEY = '[^']+';/,
+      `const SCHOOL_KEY = '${schoolSlug}';`
+    );
+
     // Replace USERS_SHEET_ID constant
     src = src.replace(
       /const USERS_SHEET_ID\s*=\s*'[^']+';/,
@@ -5435,7 +5842,7 @@ async function runSetupExport(){
       branding: { appName:'Guitar Class Assessment', appSubtitle:'Assessment Portal', schoolName:'Hanover School', icon:'fas fa-guitar' },
       sections: JSON.parse(JSON.stringify(DEFAULT_CONFIG.sections)),
     };
-    if(!getTemplates().length) saveTemplates([{"id":"tpl_1775137022717","name":"Class Piano Evaluation","savedAt":1775137022717,"sections":[{"id":"sec_1775136843635","title":"Piano Evaluation","icon":"fas fa-music","subsections":[{"label":"Scales","color":"default","items":[{"id":"item_1775136858002","label":"Major Scale 1","editable":true},{"id":"item_1775136863852","label":"Major Scale 2","editable":true}]},{"label":"Sight-Reading","color":"default","items":[{"id":"item_1775136891386","label":"Melodic Accuracy","editable":false},{"id":"item_1775136896419","label":"Rhythmic Accuracy","editable":false},{"id":"item_1775136914085","label":"Pulse","editable":false},{"id":"item_1775136919585","label":"Dynamics","editable":false}]},{"label":"Solo Performance","color":"default","items":[{"id":"item_1775136942185","label":"Technique (Fingering, Pedaling)","editable":false},{"id":"item_1775136959452","label":"Melodic Accuracy","editable":false},{"id":"item_1775136981468","label":"Rhythmic Accuracy","editable":false},{"id":"item_1775136988768","label":"Tempo/Puse","editable":false},{"id":"item_1775136993584","label":"Phrasing","editable":false},{"id":"item_1775137000034","label":"Dynamics","editable":false}]}]}],"scores":[{"v":"4","l":"4","label":"Mastery","c":"a4"},{"v":"3","l":"3","label":"Proficient","c":"a3"},{"v":"2","l":"2","label":"Developing","c":"a2"},{"v":"1","l":"1","label":"Not Achieved","c":"a1"},{"v":"0","l":"0","label":"Not Attempted","c":"a0"},{"v":"NA","l":"N/A","label":"Not Assessed","c":"ana"}],"classes":["1A","2A","1B","5B"],"teachers":["Wade","Harden"],"courses":[],"branding":{"appName":"Music Department Assessment Portal","appSubtitle":"Assessment Portal","schoolName":"Hanover School","icon":"fas fa-music"},"assessmentName":""},{"id":"tpl_1775084841608","name":"Term Song Choice","savedAt":1775084841608,"sections":[{"id":"sec_1775084672076","title":"Term Song Choice Evaluation","icon":"fas fa-music","subsections":[{"label":"Song Performance","color":"default","items":[{"id":"item_1775084734195","label":"Pitch Accuracy","editable":false},{"id":"item_1775084749248","label":"Rhythmic Accuracy","editable":false},{"id":"item_1775084756411","label":"Tempo/Puse","editable":false},{"id":"item_1775084765278","label":"Strumming Pattern/Right Hand","editable":false},{"id":"item_1775084772695","label":"Fretting/Left Hand","editable":false},{"id":"item_1775084782880","label":"Overall Performance","editable":false}]}]}],"scores":[{"v":"4","l":"4","label":"Mastery","c":"a4"},{"v":"3","l":"3","label":"Proficient","c":"a3"},{"v":"2","l":"2","label":"Developing","c":"a2"},{"v":"1","l":"1","label":"Not Achieved","c":"a1"},{"v":"0","l":"0","label":"Not Attempted","c":"a0"},{"v":"NA","l":"N/A","label":"Not Assessed","c":"ana"}],"classes":["1A","2A","1B","5B"],"teachers":["Wade","Harden"],"assessmentName":"Term Song Choice"},{"id":"tpl_builtin_guitar","name":"Guitar 1 — Final Assessment","savedAt":1775084145097,"assessmentName":"Final Assessment","scores":[{"v":"4","l":"4","label":"Mastery","c":"a4"},{"v":"3","l":"3","label":"Proficient","c":"a3"},{"v":"2","l":"2","label":"Developing","c":"a2"},{"v":"1","l":"1","label":"Not Achieved","c":"a1"},{"v":"0","l":"0","label":"Not Attempted","c":"a0"},{"v":"NA","l":"N/A","label":"Not Assessed","c":"ana"}],"classes":["1A","2A","1B","5B"],"teachers":["Wade","Harden"],"sections":[{"id":"chords","title":"Chord Shapes","icon":"fas fa-hand-back-fist","subsections":[{"label":"Major & Minor Chords","color":"default","items":[{"id":"maj1","label":"Major Chord 1","editable":true},{"id":"maj2","label":"Major Chord 2","editable":true},{"id":"min1","label":"Minor Chord 1","editable":true},{"id":"min2","label":"Minor Chord 2","editable":true}]},{"label":"Power Chords","color":"blue","items":[{"id":"pwr_e","label":"E-String Power Chord","editable":false},{"id":"pwr_a","label":"A-String Power Chord","editable":false}]},{"label":"Barre Chords","color":"amber","items":[{"id":"bar_emaj","label":"E Major Type Barre Chord","editable":false},{"id":"bar_amaj","label":"A Major Type Barre Chord","editable":false},{"id":"bar_emin","label":"E Minor Type Barre Chord","editable":false}]}]},{"id":"technique","title":"Technique & Performance","icon":"fas fa-music","subsections":[{"label":"Technique","color":"default","items":[{"id":"scale_g","label":"G Major Scale","editable":false},{"id":"song","label":"Song Choice (Verse / Chorus, 3+ Chords)","editable":false},{"id":"riff","label":"Riff Performance (2-3-4 String)","editable":false},{"id":"strum","label":"Strumming Patterns — G · D · Em · C","editable":false}]}]}]}]);
+    if(!getTemplates().length) saveTemplates([builtInTemplate]);
     config.sections = [];
     saveConfig();
   }
