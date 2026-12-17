@@ -2083,7 +2083,7 @@ function toggleRoster(){
   const btn     = document.getElementById('btnRoster');
   sidebar.classList.toggle('closed', !rosterOpen);
   btn.classList.toggle('active', rosterOpen);
-  if(rosterOpen) populateRosterSelectors();
+  if(rosterOpen){ populateRosterSelectors(); fetchAssessmentNames(); }
 }
 
 function populateRosterSelectors(){
@@ -2152,10 +2152,10 @@ function populateRosterSelectors(){
 
 function onFormAssessmentChange(){
   if(!rosterOpen) return;
-  const ass = getAssessmentName();
+  const ass = getSheetTabName() || getAssessmentName();
   const assSel = document.getElementById('rosterAssessSelect');
   if(!assSel || !ass) return;
-  // If the new name matches a known tab, select it and reload
+  // If the form's tab matches a known tab, select it and reload
   const opt = Array.from(assSel.options).find(o=>o.value===ass);
   if(opt && assSel.value !== ass){
     assSel.value = ass;
@@ -3809,8 +3809,23 @@ async function saveToSharedSheet(silent=false){
       toast(`${action} in "${tabName}"`, 'fas fa-circle-check','#27ae60');
     }
     saveToHistory(); autoSave();
-    // Refresh roster data so badge updates immediately after save
-    if(rosterOpen && rosterClass && rosterAssessment) loadRosterData();
+    // Register the (possibly new) tab so the roster dropdown shows it immediately
+    if(tabName && !knownAssessmentNames.includes(tabName)){
+      knownAssessmentNames.push(tabName);
+      knownAssessmentNamesDisplay = [...new Set(knownAssessmentNames.map(t=>stripTabSuffixes(t)))].filter(Boolean);
+    }
+    fetchAssessmentNames(); // background re-sync with the sheet
+    if(rosterOpen){
+      const sel=document.getElementById('rosterAssessSelect');
+      // If roster has no assessment chosen, follow the one just saved
+      if(!rosterAssessment && sel) { populateRosterSelectors(); }
+      else {
+        const prevAss = rosterAssessment;
+        populateRosterSelectors();
+        if(prevAss===tabName && rosterClass) loadRosterData();
+        else if(prevAss && rosterClass) loadRosterData();
+      }
+    }
     return true;
   }catch(e){
     setStatus('Error','');
