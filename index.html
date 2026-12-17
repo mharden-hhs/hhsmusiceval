@@ -486,6 +486,73 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
   .roster-sidebar.closed{display:none;}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+
+/* ══ DIALOGS — one layout for every modal ══════════════════════ */
+.overlay,.admin-overlay,.report-overlay,.startup-overlay,.pin-overlay{background:rgba(10,14,24,.62);backdrop-filter:blur(2px);}
+.modal-box.dlg{padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 48px);width:calc(100% - 24px);max-width:500px;background:var(--surface);border:1px solid var(--line);border-radius:16px;}
+.dlg-head,.admin-header,.report-header,#assignmentModal .modal-header,#confirmModal .modal-header{background:var(--navy)!important;color:#fff;padding:14px 18px!important;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--gold)!important;flex-shrink:0;}
+.dlg-head h4,.admin-header h3,.report-header h3,#assignmentModal .modal-title,#confirmModal .modal-title{margin:0;font-size:17px!important;font-weight:900!important;letter-spacing:.01em;color:#fff!important;flex:1;display:flex;align-items:center;gap:10px;}
+.dlg-head h4 i,.admin-header>i,.report-header>i{color:var(--gold);font-size:18px;--fa-primary-color:#ffffff;--fa-secondary-color:var(--gold);--fa-secondary-opacity:.95;}
+.dlg-close{flex-shrink:0;width:38px;height:38px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:16px;cursor:pointer;}
+.dlg-close:hover{background:rgba(255,255,255,.22);}
+.dlg-close i{--fa-primary-color:#fff;--fa-secondary-color:#fff;}
+.dlg-body{padding:18px 20px;overflow:auto;flex:1;min-height:0;}
+.dlg-sub{color:var(--soft);font-size:14px;font-weight:300;margin:0 0 14px;line-height:1.45;}
+.dlg-foot,#assignmentModal .modal-footer,#confirmModal .modal-footer{padding:12px 18px!important;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line)!important;background:var(--panel);flex-shrink:0;}
+.dlg-foot .btn,#assignmentModal .modal-footer .btn,#confirmModal .modal-footer .btn{min-height:40px;font-size:14px!important;border-radius:10px!important;}
+.dlg-note{display:flex;align-items:center;gap:9px;border-radius:10px;padding:10px 13px;font-size:13px;margin-top:10px;border-left:4px solid;}
+.dlg-note.info{background:var(--infobg);color:var(--infotext);border-left-color:var(--infoline);}
+.dlg-note.ok{background:var(--okbg);color:var(--ink);border-left-color:var(--ok);}
+.drive-opt{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);}
+.drive-opt:hover{border-color:var(--goldd);background:var(--hover);}
+.opt-title{font-size:14px;font-weight:700;color:var(--ink);}
+.opt-desc{font-size:12px;color:var(--soft);}
+.hist-row{gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);}
+.tpl-card{border:1px solid var(--line);border-radius:12px;background:var(--surface);}
+.tpl-icon{background:var(--navy);border-radius:10px;}
+.tpl-icon i{--fa-primary-color:#fff;--fa-secondary-color:var(--gold);--fa-secondary-opacity:.95;}
+/* Settings / Admin / Report: fixed header + tabs, scrolling body */
+.admin-overlay,.report-overlay{padding:24px 12px;align-items:flex-start;}
+.admin-box,.report-box{display:flex;flex-direction:column;max-height:calc(100vh - 48px);width:100%;border-radius:16px;border:1px solid var(--line);background:var(--surface);margin-bottom:0;}
+.admin-tabs,.report-tabs{flex-shrink:0;overflow-x:auto;scrollbar-width:thin;background:var(--panel);border-bottom:1px solid var(--line);padding:0 8px;gap:2px;}
+.admin-tab,.report-tab{padding:12px 16px;font-size:14px;font-weight:700;color:var(--soft);border-bottom:3px solid transparent;flex-shrink:0;}
+.admin-tab.active,.report-tab.active{color:var(--head);border-bottom-color:var(--gold);background:transparent;}
+.admin-tab:hover:not(.active),.report-tab:hover:not(.active){background:var(--hover);color:var(--ink);}
+.admin-body,.report-body{overflow:auto;flex:1;min-height:0;padding:20px 22px;}
+.admin-body hr{border-color:var(--line);opacity:1;}
+.drive-cfg-row{border-bottom:1px solid var(--line);padding:10px 0;}
+.drive-cfg-row label{color:var(--ink);font-weight:700;}
+.drive-cfg-row input{border:1px solid var(--line);border-radius:10px;padding:7px 11px;background:var(--surface);}
+.sec-builder{border:1px solid var(--line);border-radius:12px;}
+.sec-builder-head{background:var(--panel);border-bottom:1px solid var(--line);}
+/* Startup + PIN */
+.startup-box,.pin-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;}
+.startup-hero{background:var(--navy);border-bottom:3px solid var(--gold);}
+.startup-hero i{--fa-primary-color:#fff;--fa-secondary-color:var(--gold);--fa-secondary-opacity:.95;}
+.startup-hero p{color:#d6dee6;}
+/* Assignment picker rows */
+#assignmentModal .modal-content{border:1px solid var(--line)!important;border-radius:16px!important;}
+#assignmentModal .modal-body{padding:18px 20px;}
+.asg-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--surface);}
+.asg-row:hover{border-color:var(--goldd);}
+.asg-row.current{border-color:var(--sel);box-shadow:inset 4px 0 0 var(--sel);}
+.asg-row.archived{opacity:.6;}
+.asg-row.editing{border-color:var(--goldd);background:var(--hover);flex-wrap:wrap;}
+.asg-main{flex:1;min-width:0;cursor:pointer;}
+.asg-row.editing .asg-main{cursor:default;min-width:220px;}
+.asg-name{font-weight:700;font-size:15px;color:var(--ink);overflow-wrap:anywhere;}
+.asg-meta{font-size:12px;color:var(--soft);margin-top:2px;}
+.asg-badge{font-size:11px;font-weight:700;color:var(--sel);margin-left:6px;}
+.asg-badge.muted{color:var(--muted);}
+.asg-icon{width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;}
+.asg-empty{font-size:14px;color:var(--soft);padding:12px 2px;}
+@media(max-width:600px){
+  .overlay,.admin-overlay,.report-overlay{padding:8px;align-items:flex-end;}
+  .modal-box.dlg,.admin-box,.report-box{width:100%;max-width:none;max-height:calc(100vh - 16px);border-radius:16px;}
+  .dlg-body,.admin-body,.report-body{padding:14px;}
+  .drive-cfg-row{flex-wrap:wrap;} .drive-cfg-row label{min-width:0;width:100%;}
+  .asg-row{flex-wrap:wrap;} .asg-main{flex-basis:100%;}
+}
 </style>
 </head>
 <body>
@@ -672,7 +739,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
   <div class="admin-header">
     <i class="fas fa-sliders" id="adminModalIcon"></i>
     <h3 id="adminModalTitle">Settings</h3>
-    <button class="btn btn-sm" style="background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.2);" onclick="closeAdmin()"><i class="fas fa-xmark"></i></button>
+    <button class="dlg-close" onclick="closeAdmin()" aria-label="Close"><i class="fas fa-xmark"></i></button>
   </div>
   <div class="admin-tabs">
     <div class="admin-tab active teacher-tab" onclick="switchTab('sections')"><i class="fas fa-list-check" style="margin-right:5px;"></i>Sections &amp; Items</div>
@@ -964,7 +1031,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
   <div class="report-header">
     <i class="fas fa-file-lines"></i>
     <h3>Assessment Report &amp; Email</h3>
-    <button class="btn btn-sm" style="background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.2);" onclick="closeReportModal()"><i class="fas fa-xmark"></i></button>
+    <button class="dlg-close" onclick="closeReportModal()" aria-label="Close"><i class="fas fa-xmark"></i></button>
   </div>
   <div class="report-tabs">
     <div class="report-tab active" onclick="switchReportTab('lookup')"><i class="fas fa-magnifying-glass" style="margin-right:5px;"></i>Find Student</div>
@@ -1058,54 +1125,56 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 
 <!-- ══ DRIVE MODAL ════════════════════════════════════════════════ -->
 <div class="overlay" id="driveModal" onclick="if(event.target===this)closeDriveModal()">
-<div class="modal-box">
-  <h4><i class="fab fa-google-drive" style="color:var(--sel);margin-right:7px;"></i>Google Drive</h4>
-  <p class="modal-sub">Connect your Google account to save and load assessments.</p>
-  <div id="driveNotSignedIn">
-    <div class="drive-opt" onclick="signIn()">
-      <i class="fab fa-google" style="color:#ea4335;"></i>
-      <div><div class="opt-title">Sign in with Google</div><div class="opt-desc">Use your school Google account (@hanoverstudents.org)</div></div>
+<div class="modal-box dlg" role="dialog" aria-labelledby="driveDlgTitle">
+  <div class="dlg-head">
+    <h4 id="driveDlgTitle"><i class="fab fa-google-drive"></i>Google Drive</h4>
+    <button class="dlg-close" onclick="closeDriveModal()" aria-label="Close"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="dlg-body">
+    <p class="dlg-sub">Connect your Google account to save and load assessments.</p>
+    <div id="driveNotSignedIn">
+      <div class="drive-opt" onclick="signIn()">
+        <i class="fab fa-google" style="color:#ea4335;"></i>
+        <div><div class="opt-title">Sign in with Google</div><div class="opt-desc">Use your Hanover school Google account</div></div>
+      </div>
+      <div class="dlg-note info"><i class="fas fa-circle-info"></i><span>Sign in to enable Drive sync, shared sheet access, and email reports.</span></div>
     </div>
-    <div style="background:var(--infobg);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--infotext);margin-top:8px;display:flex;align-items:center;gap:8px;">
-      <i class="fas fa-circle-info"></i>
-      <span>Sign in with your Hanover school account to enable Drive sync, shared sheet access, and email reports.</span>
+    <div id="driveSignedIn" style="display:none;">
+      <div class="dlg-note ok" style="margin:0 0 12px;">
+        <i class="fas fa-circle-check" style="color:#27ae60;font-size:17px;"></i>
+        <div><div style="font-weight:700;" id="signedInName">Signed in</div><div style="font-size:12px;color:var(--soft);" id="signedInEmail"></div></div>
+        <button class="btn btn-sm btn-outline-secondary ms-auto" onclick="signOut()">Sign out</button>
+      </div>
+      <div class="drive-opt" onclick="saveToDrive()">
+        <i class="fas fa-floppy-disk" style="color:var(--sel);"></i>
+        <div><div class="opt-title">Save to shared sheet</div><div class="opt-desc">Write this student's scores to the current assignment's tab</div></div>
+      </div>
+      <div class="drive-opt" onclick="loadFromDriveDialog()">
+        <i class="fas fa-folder-open" style="color:#fbbc04;"></i>
+        <div><div class="opt-title">Load from shared sheet</div><div class="opt-desc">Browse saved students by tab</div></div>
+      </div>
+      <div class="dlg-note info"><i class="fas fa-circle-info"></i><span>Each <strong>assignment</strong> has its own tab in the shared sheet. Choose or create one with the Assignment bar.</span></div>
     </div>
   </div>
-  <div id="driveSignedIn" style="display:none;">
-    <div style="background:var(--okbg);border-radius:9px;padding:9px 13px;display:flex;align-items:center;gap:9px;margin-bottom:12px;font-size:13px;">
-      <i class="fas fa-circle-check" style="color:#27ae60;font-size:17px;"></i>
-      <div><div style="font-weight:600;" id="signedInName">Signed in</div><div style="font-size:11px;color:var(--soft);" id="signedInEmail"></div></div>
-      <button class="btn btn-sm btn-outline-secondary ms-auto" onclick="signOut()" style="font-size:11px;">Sign out</button>
-    </div>
-    <div class="drive-opt" onclick="saveToDrive()">
-      <i class="fas fa-floppy-disk" style="color:var(--sel);"></i>
-      <div><div class="opt-title">Save to shared sheet</div><div class="opt-desc">Write this assessment to the shared class Google Sheet</div></div>
-    </div>
-    <div class="drive-opt" onclick="loadFromDriveDialog()">
-      <i class="fas fa-folder-open" style="color:#fbbc04;"></i>
-      <div><div class="opt-title">Load from shared sheet</div><div class="opt-desc">Browse assessments saved in the shared sheet by tab</div></div>
-    </div>
-    <div style="background:var(--infobg);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--infotext);margin-top:8px;display:flex;align-items:center;gap:8px;">
-      <i class="fas fa-circle-info"></i>
-      <span>Each <strong>Assessment Name</strong> in the bar above becomes a separate tab. Set the shared Sheet ID in Admin → Drive Settings.</span>
-    </div>
-  </div>
-  <button class="btn btn-outline-secondary w-100 mt-3" onclick="closeDriveModal()">Close</button>
+  <div class="dlg-foot"><button class="btn btn-outline-secondary" onclick="closeDriveModal()">Close</button></div>
 </div>
 </div>
 
 <!-- HISTORY MODAL -->
 <div class="overlay" id="histModal" onclick="if(event.target===this)closeHistory()">
-<div class="modal-box">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-    <h4 style="margin:0;"><i class="fas fa-clock-rotate-left" style="color:var(--accent);margin-right:7px;"></i>Saved Assessments</h4>
-    <button class="btn btn-sm btn-outline-danger" onclick="clearAllHistory()" style="font-size:11px;padding:2px 10px;">
-      <i class="fas fa-trash"></i> Clear all
-    </button>
+<div class="modal-box dlg" role="dialog" aria-labelledby="histDlgTitle">
+  <div class="dlg-head">
+    <h4 id="histDlgTitle"><i class="fas fa-clock-rotate-left"></i>Saved in this browser</h4>
+    <button class="dlg-close" onclick="closeHistory()" aria-label="Close"><i class="fas fa-xmark"></i></button>
   </div>
-  <p class="modal-sub">Assessments auto-saved in this browser.</p>
-  <div id="histList"></div>
-  <button class="btn btn-outline-secondary w-100 mt-3" onclick="closeHistory()">Close</button>
+  <div class="dlg-body">
+    <p class="dlg-sub">The last 20 forms auto-saved on this device. These are local backups — the shared sheet is the record.</p>
+    <div id="histList"></div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn btn-outline-danger me-auto" onclick="clearAllHistory()"><i class="fas fa-trash"></i> Clear all</button>
+    <button class="btn btn-outline-secondary" onclick="closeHistory()">Close</button>
+  </div>
 </div>
 </div>
 
@@ -1128,15 +1197,18 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 
 <!-- ══ TEMPLATE PICKER MODAL (toolbar button) ═════════════════════ -->
 <div class="overlay" id="templatePickerModal" onclick="if(event.target===this)closeTemplatePicker()">
-  <div class="modal-box" style="max-width:540px;">
-    <h4><i class="fas fa-layer-group" style="color:var(--purple);margin-right:8px;"></i>Load Template</h4>
-    <p class="modal-sub">Select a template to apply to the current form. Student scores will not be affected.</p>
-    <div id="tplPickerList"></div>
-    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+  <div class="modal-box dlg" style="max-width:560px;" role="dialog" aria-labelledby="tplDlgTitle">
+    <div class="dlg-head">
+      <h4 id="tplDlgTitle"><i class="fas fa-layer-group"></i>Load template</h4>
+      <button class="dlg-close" onclick="closeTemplatePicker()" aria-label="Close"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="dlg-body">
+      <p class="dlg-sub">Loads a template into the form to preview or edit it. To score students, create an assignment from the template with <strong>Choose / New</strong>.</p>
+      <div id="tplPickerList"></div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn btn-outline-secondary me-auto" onclick="startBlank();closeTemplatePicker()"><i class="fas fa-file"></i> Blank canvas</button>
       <button class="btn btn-outline-secondary" onclick="closeTemplatePicker()">Cancel</button>
-      <button class="btn btn-outline-secondary ms-auto" onclick="startBlank();closeTemplatePicker()">
-        <i class="fas fa-file"></i> Blank canvas
-      </button>
     </div>
   </div>
 </div>
@@ -1151,7 +1223,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
         <h5 class="modal-title" style="color:white;font-size:15px;font-weight:700;margin:0;display:flex;align-items:center;gap:9px;">
           <i class="fas fa-clipboard-list" style="color:var(--accent);font-size:15px;"></i> Assignments
         </h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <button type="button" class="dlg-close" data-bs-dismiss="modal" aria-label="Close"><i class="fas fa-xmark"></i></button>
       </div>
       <div class="modal-body" style="padding:16px 20px;">
         <div id="asgPrompt" style="display:none;background:var(--warnbg);border:1px solid var(--warnline);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:12px;">
@@ -3800,6 +3872,7 @@ async function setAssignmentArchived(id, flag){
 /* ── Assignment picker modal ─────────────────────────────────── */
 function openAssignmentModal(promptToSave=false){
   _pendingSaveAfterName = !!promptToSave;
+  _asgEditing = null;
   const modalEl = document.getElementById('assignmentModal');
   modalEl.style.zIndex = '5000';
   document.getElementById('asgPrompt').style.display = promptToSave ? 'block' : 'none';
@@ -3817,6 +3890,7 @@ function openAssignmentModal(promptToSave=false){
   bootstrap.Modal.getOrCreateInstance(modalEl).show();
   if(!assignments.length) loadAssignments();
 }
+let _asgEditing = null;
 function renderAssignmentList(){
   const box = document.getElementById('asgList'); if(!box) return;
   const tf = document.getElementById('asgTeacherFilter').value;
@@ -3824,21 +3898,101 @@ function renderAssignmentList(){
   const list = assignments.filter(a=>(showArch||!a.archived) && (!tf||a.teacher===tf))
                           .sort((x,y)=>(y.created||'').localeCompare(x.created||''));
   if(!list.length){
-    box.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:10px 2px;">${assignments.length?'No assignments match this filter.':'No assignments yet — create the first one below.'}</div>`;
+    box.innerHTML = `<div class="asg-empty">${assignments.length?'No assignments match this filter.':'No assignments yet — create the first one below.'}</div>`;
     return;
   }
   box.innerHTML = list.map(a=>{
     const active = currentAssignment && currentAssignment.id===a.id;
-    return `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid ${active?'#1a73e8':'#e3e3e3'};border-radius:10px;margin-bottom:6px;${a.archived?'opacity:.55;':''}">
-      <div style="flex:1;min-width:0;cursor:pointer;" onclick="chooseAssignment('${a.id}')">
-        <div style="font-weight:700;font-size:14px;">${esc(a.name)} ${active?'<span style="font-size:11px;color:var(--sel);">· current</span>':''}</div>
-        <div style="font-size:12px;color:var(--soft);">${esc(a.teacher)} · ${esc(a.template)} · ${esc(a.created)}</div>
+    const cls = 'asg-row'+(active?' current':'')+(a.archived?' archived':'');
+    if(_asgEditing===a.id){
+      return `<div class="${cls} editing">
+        <div class="asg-main">
+          <input type="text" class="form-control form-control-sm" id="asgRenameInput" value="${esc(a.name)}"
+            onkeydown="if(event.key==='Enter')saveRenameAssignment('${a.id}');if(event.key==='Escape')cancelRenameAssignment();"/>
+          <div class="asg-meta">The tab will be renamed to “<span id="asgRenamePreview">${esc(a.name)} - ${esc(a.teacher)}</span>”. Scores are not changed.</div>
+        </div>
+        <button class="btn btn-sm btn-primary" id="asgRenameSave" onclick="saveRenameAssignment('${a.id}')"><i class="fas fa-check"></i> Save</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="cancelRenameAssignment()">Cancel</button>
+      </div>`;
+    }
+    return `<div class="${cls}">
+      <div class="asg-main" onclick="chooseAssignment('${a.id}')">
+        <div class="asg-name">${esc(a.name)} ${active?'<span class="asg-badge">current</span>':''}${a.archived?'<span class="asg-badge muted">archived</span>':''}</div>
+        <div class="asg-meta">${esc(a.teacher)} · ${esc(a.template)} · ${esc(a.created)}</div>
       </div>
       <button class="btn btn-sm btn-primary" onclick="chooseAssignment('${a.id}')">Open</button>
-      <button class="btn btn-sm btn-outline-secondary" title="${a.archived?'Restore':'Archive'}" onclick="toggleArchiveAssignment('${a.id}')">
+      <button class="btn btn-sm btn-outline-secondary asg-icon" title="Rename" aria-label="Rename ${esc(a.name)}" onclick="startRenameAssignment('${a.id}')"><i class="fas fa-pen"></i></button>
+      <button class="btn btn-sm btn-outline-secondary asg-icon" title="${a.archived?'Restore':'Archive'}" aria-label="${a.archived?'Restore':'Archive'} ${esc(a.name)}" onclick="toggleArchiveAssignment('${a.id}')">
         <i class="fas fa-${a.archived?'box-open':'box-archive'}"></i></button>
     </div>`;
   }).join('');
+  if(_asgEditing){
+    const inp=document.getElementById('asgRenameInput');
+    if(inp){
+      const a=assignments.find(x=>x.id===_asgEditing);
+      inp.addEventListener('input',()=>{ const p=document.getElementById('asgRenamePreview'); if(p) p.textContent=_cleanTabName(`${inp.value} - ${a.teacher}`); });
+      inp.focus(); inp.select();
+    }
+  }
+}
+function startRenameAssignment(id){ _asgEditing=id; document.getElementById('asgError').textContent=''; renderAssignmentList(); }
+function cancelRenameAssignment(){ _asgEditing=null; renderAssignmentList(); }
+async function saveRenameAssignment(id){
+  const inp=document.getElementById('asgRenameInput'); const err=document.getElementById('asgError');
+  const name=(inp?.value||'').trim();
+  if(!name){ err.textContent='Enter a name.'; return; }
+  const btn=document.getElementById('asgRenameSave'); if(btn) btn.disabled=true;
+  try{
+    const res=await renameAssignment(id,name);
+    _asgEditing=null; renderAssignmentList();
+    toast(res.tabRenamed?`Renamed — tab is now "${res.a.tab}"`:`Renamed "${res.a.name}" (tab name kept)`,'fas fa-pen','#27ae60');
+  }catch(e){ err.textContent='Could not rename: '+(e.message||e); if(btn) btn.disabled=false; }
+}
+async function renameAssignment(id, newName){
+  const sharedId=getSharedSheetId();
+  if(!sharedId||!accessToken) throw new Error('Not signed in to Google');
+  const a=assignments.find(x=>x.id===id); if(!a) throw new Error('Assignment not found');
+  newName=newName.trim();
+  const H={Authorization:'Bearer '+accessToken,'Content-Type':'application/json'};
+  const base=`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}`;
+  // 1. work out the new tab title (unique, readable)
+  const mr=await fetch(`${base}?fields=sheets.properties(sheetId,title)`,{headers:H}); const meta=await mr.json();
+  if(meta.error) throw new Error(meta.error.message||'Could not read sheet');
+  const props=(meta.sheets||[]).map(x=>x.properties);
+  const cur=props.find(p=>p.title.toLowerCase()===a.tab.toLowerCase());
+  const taken=new Set([...props.filter(p=>p!==cur).map(p=>p.title.toLowerCase()), ...assignments.filter(x=>x.id!==id).map(x=>x.tab.toLowerCase())]);
+  const baseTab=_cleanTabName(`${newName} - ${a.teacher}`); let tab=baseTab, n=2;
+  while(taken.has(tab.toLowerCase())) tab=`${baseTab} (${n++})`;
+  const oldTab=a.tab;
+  // 2. rename the data tab (if it exists and the title changes)
+  let tabRenamed=false;
+  if(cur && cur.title!==tab){
+    const r=await fetch(`${base}:batchUpdate`,{method:'POST',headers:H,body:JSON.stringify({requests:[{updateSheetProperties:{properties:{sheetId:cur.sheetId,title:tab},fields:'title'}}]})});
+    const d=await r.json(); if(!d.error) tabRenamed=true;
+  }
+  const finalTab=tabRenamed?tab:oldTab;
+  // 3. update the registry row (Name + Tab); undo the tab rename if this fails
+  try{
+    const rr=await fetch(`${base}/values/${encodeURIComponent(ASSIGN_TAB+'!A:A')}`,{headers:H}); const rd=await rr.json();
+    const idx=(rd.values||[]).findIndex(row=>row[0]===id); if(idx<0) throw new Error('Assignment row not found');
+    const range=`${ASSIGN_TAB}!B${idx+1}:D${idx+1}`;
+    const w=await fetch(`${base}/values/${encodeURIComponent(range)}?valueInputOption=RAW`,{method:'PUT',headers:H,body:JSON.stringify({range,majorDimension:'ROWS',values:[[newName,a.teacher,finalTab]]})});
+    const wd=await w.json(); if(wd.error) throw new Error(wd.error.message);
+  }catch(e){
+    if(tabRenamed) await fetch(`${base}:batchUpdate`,{method:'POST',headers:H,body:JSON.stringify({requests:[{updateSheetProperties:{properties:{sheetId:cur.sheetId,title:oldTab},fields:'title'}}]})}).catch(()=>{});
+    throw e;
+  }
+  // 4. local state
+  a.name=newName; a.tab=finalTab;
+  if(typeof knownAssessmentNames!=='undefined') knownAssessmentNames=knownAssessmentNames.map(t=>t===oldTab?finalTab:t);
+  if(rosterAssessment===oldTab) rosterAssessment=finalTab;
+  if(rosterOpen){
+    const sel=document.getElementById('rosterAssessSelect');
+    const o=sel&&[...sel.options].find(o=>o.value===oldTab); if(o) o.value=finalTab;
+    populateRosterSelectors();
+  }
+  if(currentAssignment&&currentAssignment.id===id) updateAssignmentUI();
+  return {a, tabRenamed};
 }
 function chooseAssignment(id){
   if(!selectAssignment(id)) return;
