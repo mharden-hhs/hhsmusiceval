@@ -3108,14 +3108,134 @@ function removeItem(si,subi,ii){
   config.sections[si].subsections[subi].items.splice(ii,1);
   populateAdminSections();
 }
+function _applySectionsToForm(){
+  // Keep scores for items that still exist (a spelling fix must not wipe the form)
+  const prev = state; initState();
+  Object.keys(state).forEach(id=>{ if(prev[id]) state[id]=prev[id]; });
+  saveConfig(); renderCustomFieldsBar(); renderAssessment(); updateSummary();
+}
 function saveAndApplySections(){
-  saveConfig();
-  initState();
-  renderCustomFieldsBar();
-  renderAssessment();
-  updateSummary();
-  closeAdmin();
-  toast('Sections & fields saved','fas fa-check-circle','#27ae60');
+  const a = currentAssignment;
+  if(!a || !a.snapshot){
+    _applySectionsToForm(); closeAdmin();
+    toast('Sections & fields saved','fas fa-check-circle','#27ae60');
+    return;
+  }
+  const cmp = compareSections(a.snapshot.sections, config.sections);
+  if(cmp && !cmp.changed){ _applySectionsToForm(); closeAdmin(); toast('Sections & fields saved','fas fa-check-circle','#27ae60'); return; }
+  if(!cmp){
+    // Items added, removed, moved, or scale changed — can't be applied to an assignment that already has a tab
+    showConfirm({
+      title:'This changes the items',
+      body:`<p>Assignment <strong>${esc(a.name)}</strong> keeps the items it was created with, because its tab's columns are fixed.</p>
+            <p>Adding, removing or moving items, or changing a scale, can only go into a template. To use these changes, keep them, save them as a template (Settings → Templates), then create a new assignment from it.</p>
+            <p style="margin:0;font-size:13px;color:var(--soft);">To fix only a spelling mistake, change the wording and nothing else. That can be applied to the assignment.</p>`,
+      okLabel:'Keep changes and leave the assignment', okClass:'btn-primary', icon:'fas fa-triangle-exclamation',
+      onOk(){
+        currentAssignment=null; ls.remove('current_assignment');
+        _applySectionsToForm(); updateAssignmentUI(); if(rosterOpen) populateRosterSelectors(); closeAdmin();
+        toast('Changes kept. Save them as a template before creating a new assignment.','fas fa-layer-group','#7b1fa2');
+      }
+    });
+    return;
+  }
+  offerSectionFix(a.template, config.sections, cmp, {current:a});
+}
+
+/* ── Wording fixes that carry through to templates and assignments ──
+   Same items in the same order with only wording changed → safe to apply to
+   existing assignments: their frozen copy is updated and matching column
+   headers in their tabs are renamed, so scores are kept. */
+function compareSections(oldS, newS){
+  const strip = S => JSON.stringify((S||[]).map(sec=>({scaleId:sec.scaleId||null,
+    subs:(sec.subsections||[]).map(sub=>(sub.items||[]).map(it=>{ const c={...it}; delete c.label; return c; }))})));
+  if(strip(oldS)!==strip(newS)) return null;
+  const oi=(oldS||[]).flatMap(s=>s.subsections.flatMap(ss=>ss.items));
+  const ni=(newS||[]).flatMap(s=>s.subsections.flatMap(ss=>ss.items));
+  const renames=[]; oi.forEach((o,k)=>{ if(o.label!==ni[k].label) renames.push({from:o.label,to:ni[k].label}); });
+  return {renames, changed: JSON.stringify(oldS)!==JSON.stringify(newS)};
+}
+function _fixTargets(templateName, newSections){
+  const key=(templateName||'').toLowerCase().trim();
+  const asgs=assignments.filter(x=>!x.archived && x.snapshot && (x.template||'').toLowerCase().trim()===key)
+    .map(x=>({a:x, cmp:compareSections(x.snapshot.sections,newSections)})).filter(t=>t.cmp && t.cmp.changed);
+  const tpls=getTemplates(); const ti=tpls.findIndex(t=>(t.name||'').toLowerCase().trim()===key);
+  const tcmp = ti>=0 ? compareSections(tpls[ti].sections,newSections) : null;
+  return {asgs, ti:(tcmp&&tcmp.changed)?ti:-1};
+}
+function offerSectionFix(templateName, newSections, cmp, opts={}){
+  const {asgs, ti} = _fixTargets(templateName, newSections);
+  if(opts.current && !asgs.some(t=>t.a.id===opts.current.id)) asgs.unshift({a:opts.current, cmp});
+  if(!asgs.length && ti<0){ if(opts.done) opts.done(); return; }
+  const renameList = cmp.renames.length
+    ? `<ul style="margin:6px 0 10px;padding-left:20px;">${cmp.renames.map(r=>`<li>${esc(r.from)} → <strong>${esc(r.to)}</strong></li>`).join('')}</ul>` : '';
+  const where = [ ...(ti>=0?[`template <strong>${esc(getTemplates()[ti].name)}</strong>`]:[]),
+                  ...asgs.map(t=>`assignment <strong>${esc(t.a.name)}</strong>${t.a.teacher?` (${esc(t.a.teacher)})`:''}`) ];
+  showConfirm({
+    title:'Apply this fix everywhere?',
+    body:`${cmp.renames.length?'Changed wording:':'Section or group titles changed.'}${renameList}
+          <div>This will update ${where.join(', ')}.</div>
+          ${cmp.renames.length?'<div style="margin-top:8px;font-size:13px;color:var(--soft);">The matching column headers in each assignment\'s tab are renamed, so saved scores are kept.</div>':''}`,
+    okLabel:'Apply fix', okClass:'btn-primary', icon:'fas fa-spell-check',
+    onOk: async()=>{
+      try{
+        const n = await applySectionFix(newSections, asgs, ti);
+        if(opts.current){ _applySectionsToForm(); closeAdmin(); }
+        if(opts.done) opts.done();
+        toast(`Fix applied to ${n} assignment${n!==1?'s':''}${ti>=0?' and the template':''}`,'fas fa-check-circle','#27ae60');
+      }catch(e){ toast('Could not apply fix: '+(e.message||e),'fas fa-triangle-exclamation','#e74c3c'); }
+    },
+    onCancel(){
+      if(opts.current){
+        // Put the form back to the assignment's version so it can't drift from its tab
+        applyAssignmentSnapshot(opts.current.snapshot,{keepState:true});
+        if(document.getElementById('adminOverlay')?.classList.contains('open')) populateAdminSections();
+        toast('Not applied — the form is back to the assignment\'s wording','fas fa-rotate-left','#f39c12');
+      }
+      if(opts.done) opts.done();
+    }
+  });
+}
+async function applySectionFix(newSections, asgs, ti){
+  const sharedId=getSharedSheetId();
+  if(asgs.length && (!sharedId||!accessToken)) throw new Error('Sign in to Google first');
+  const H={Authorization:'Bearer '+accessToken,'Content-Type':'application/json'};
+  const base=`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}`;
+  const norm=x=>(x||'').toLowerCase().trim();
+  let regRows=null, done=0;
+  for(const {a, cmp} of asgs){
+    // 1. rename matching header cells in the assignment's tab
+    if(cmp.renames.length){
+      const hr=await fetch(`${base}/values/${encodeURIComponent(a.tab+'!1:1')}`,{headers:H}); const hd=await hr.json();
+      const hdr=(hd.values&&hd.values[0])||[];
+      if(hdr.length){
+        let touched=false;
+        cmp.renames.forEach(r=>{ const k=hdr.findIndex(h=>norm(h)===norm(r.from)); if(k>=0){ hdr[k]=r.to; touched=true; } });
+        if(touched){
+          const range=`${a.tab}!A1`;
+          const w=await fetch(`${base}/values/${encodeURIComponent(range)}?valueInputOption=RAW`,{method:'PUT',headers:H,body:JSON.stringify({range,majorDimension:'ROWS',values:[hdr]})});
+          const wd=await w.json(); if(wd.error) throw new Error(wd.error.message);
+        }
+      }
+    }
+    // 2. update the frozen copy in _ASSIGNMENTS
+    const snap={...a.snapshot, sections:_clone(newSections)};
+    if(!regRows){ const rr=await fetch(`${base}/values/${encodeURIComponent(ASSIGN_TAB+'!A:A')}`,{headers:H}); regRows=((await rr.json()).values)||[]; }
+    const idx=regRows.findIndex(row=>row[0]===a.id);
+    if(idx<0) throw new Error(`"${a.name}" not found in ${ASSIGN_TAB}`);
+    const range=`${ASSIGN_TAB}!H${idx+1}`;
+    const w=await fetch(`${base}/values/${encodeURIComponent(range)}?valueInputOption=RAW`,{method:'PUT',headers:H,body:JSON.stringify({range,majorDimension:'ROWS',values:[[JSON.stringify(snap)]]})});
+    const wd=await w.json(); if(wd.error) throw new Error(wd.error.message);
+    a.snapshot=snap; done++;
+  }
+  // 3. the template itself
+  if(ti>=0){
+    const tpls=getTemplates(); tpls[ti].sections=_clone(newSections); tpls[ti].savedAt=Date.now();
+    saveTemplates(tpls);
+    if(accessToken && getSharedSheetId()) await syncTemplatesToSheet(true);
+    if(typeof renderAdminTemplateList==='function') renderAdminTemplateList();
+  }
+  return done;
 }
 function resetSectionsToDefault(){
   showConfirm({
@@ -4931,7 +5051,7 @@ function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
    showConfirm({ title, body, okLabel, okClass, icon, onOk })
    Returns immediately; onOk() is called only if confirmed.
    ─────────────────────────────────────────────────────────── */
-function showConfirm({ title='Are you sure?', body='', okLabel='Confirm', okClass='btn-danger', icon='fas fa-triangle-exclamation', onOk }){
+function showConfirm({ title='Are you sure?', body='', okLabel='Confirm', okClass='btn-danger', icon='fas fa-triangle-exclamation', onOk, onCancel }){
   document.getElementById('confirmModalTitleText').textContent = title;
   document.getElementById('confirmModalBody').innerHTML = body;
   document.getElementById('confirmModalIcon').className = `${icon}`;
@@ -4948,7 +5068,9 @@ function showConfirm({ title='Are you sure?', body='', okLabel='Confirm', okClas
   const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmModal'));
   // Force above all custom overlays (admin=2000, pin=3000, startup=4000)
   document.getElementById('confirmModal').style.zIndex = '5000';
-  fresh.addEventListener('click', ()=>{ modal.hide(); if(onOk) onOk(); });
+  let confirmed = false;
+  fresh.addEventListener('click', ()=>{ confirmed = true; modal.hide(); if(onOk) onOk(); });
+  document.getElementById('confirmModal').addEventListener('hidden.bs.modal', ()=>{ if(!confirmed && onCancel) onCancel(); }, {once:true});
   modal.show();
 }
 
@@ -5518,11 +5640,15 @@ function updateTemplateFromForm(i){
   updated.id = tpl.id; // preserve original ID
   updated.savedAt = Date.now();
   updated.assessmentName = newAssess || updated.assessmentName;
+  const oldName = tpl.name;
   tpls[i] = updated;
   saveTemplates(tpls);
   renderAdminTemplateList();
   if(accessToken && getSharedSheetId()) syncTemplatesToSheet(true);
   toast(`"${newName}" updated from current form`,'fas fa-rotate','#27ae60');
+  // Wording-only changes can also be applied to assignments made from this template
+  const cmp = compareSections(tpl.sections, updated.sections);
+  if(cmp && cmp.changed) offerSectionFix(oldName, updated.sections, cmp);
 }
 
 function applyTemplateFromAdmin(i){
@@ -5637,15 +5763,18 @@ async function syncTemplatesToSheet(silent=false){
     const tpls = getTemplates();
     const rows = [['guitar_templates_v1'], [JSON.stringify(tpls)]];
     await ensureTab(sharedId, TPL_SHEET_TAB);
-    await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(TPL_SHEET_TAB)}!A1?valueInputOption=USER_ENTERED`,{
+    const resp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}/values/${encodeURIComponent(TPL_SHEET_TAB)}!A1?valueInputOption=RAW`,{
       method:'PUT',
       headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
       body:JSON.stringify({range:`${TPL_SHEET_TAB}!A1`,majorDimension:'ROWS',values:rows})
     });
+    const rd = await resp.json();
+    if(rd.error) throw new Error(rd.error.message||'Sheet refused the update');
     if(!silent) setStatus('Synced','ok');
     if(!silent) toast(`${tpls.length} template${tpls.length!==1?'s':''} pushed to Sheet`,'fas fa-upload','#27ae60');
   }catch(e){
-    if(!silent){ setStatus('Error',''); toast('Sync failed: '+(e.message||e),'fas fa-triangle-exclamation','#e74c3c'); }
+    setStatus('Error','');
+    toast('Templates were saved on this device but not to the sheet: '+(e.message||e),'fas fa-triangle-exclamation','#e74c3c');
     console.warn('syncTemplatesToSheet:', e.message);
   }
 }
