@@ -553,6 +553,53 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
   .drive-cfg-row{flex-wrap:wrap;} .drive-cfg-row label{min-width:0;width:100%;}
   .asg-row{flex-wrap:wrap;} .asg-main{flex-basis:100%;}
 }
+
+/* ══ PRINT SUMMARY SHEET — the only thing printed ══════════════ */
+#printSheet{display:none;}
+@media print{
+  @page{size:letter;margin:.5in;}
+  html,body{background:#fff!important;}
+  body>*:not(#printSheet){display:none!important;}
+  #printSheet{display:block!important;}
+}
+#printSheet{font-family:'Lato','Helvetica Neue',Arial,sans-serif;color:#17151c;font-size:10.5pt;line-height:1.35;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.ps-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:3px solid #24435c;padding-bottom:8px;margin-bottom:10px;}
+.ps-kicker{font-size:8.5pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5d5866;}
+.ps-title{font-size:20pt;font-weight:900;color:#24435c;line-height:1.1;margin-top:2px;}
+.ps-student{font-size:13pt;font-weight:700;margin-top:3px;}
+.ps-score{text-align:right;flex-shrink:0;}
+.ps-score .big{font-size:24pt;font-weight:900;color:#24435c;line-height:1;}
+.ps-score .of{font-size:11pt;font-weight:700;color:#5d5866;}
+.ps-score .sub{font-size:8.5pt;color:#5d5866;margin-top:2px;}
+.ps-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 14px;padding:7px 10px;background:#f4f1f6;border-radius:6px;margin-bottom:12px;}
+.ps-meta div{min-width:0;}
+.ps-meta b{display:block;font-size:7.5pt;text-transform:uppercase;letter-spacing:.06em;color:#5d5866;}
+.ps-meta span{font-size:10pt;font-weight:700;overflow-wrap:anywhere;}
+.ps-table{width:100%;border-collapse:collapse;margin-bottom:10px;}
+.ps-table thead{display:table-header-group;}
+.ps-table th{background:#24435c;color:#fff;font-size:9pt;font-weight:900;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:5px 8px;}
+.ps-table th.ps-sec-total{text-align:right;font-weight:700;letter-spacing:0;text-transform:none;}
+.ps-table tr{break-inside:avoid;page-break-inside:avoid;}
+.ps-table td{border-bottom:1px solid #d9d4df;padding:4px 8px;vertical-align:middle;}
+.ps-sub td{background:#fdf3df;font-size:8pt;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#24435c;padding:3px 8px;}
+.ps-item{width:30%;font-weight:700;}
+.ps-item small{display:inline;margin-left:6px;font-weight:400;color:#5d5866;font-size:8.5pt;}
+.ps-rate{width:1%;white-space:nowrap;}
+.ps-box{display:inline-block;min-width:18px;height:18px;line-height:16px;padding:0 3px;margin-right:2px;border:1px solid #9a94a3;border-radius:4px;text-align:center;font-size:8pt;font-weight:700;color:#6b6578;}
+.ps-box.on{background:#24435c;border-color:#24435c;color:#fff;}
+.ps-lvl{width:1%;white-space:nowrap;padding-left:2px!important;}
+.ps-level{font-size:8.5pt;font-weight:700;color:#24435c;}
+.ps-level.none{color:#9a94a3;font-weight:400;font-style:italic;}
+.ps-cmt{color:#2e2a35;font-size:9.5pt;}
+.ps-box-block{border:1px solid #c9c4cf;border-radius:6px;padding:8px 10px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid;}
+.ps-box-block h4{font-size:9pt;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#24435c;margin:0 0 4px;}
+.ps-lines{height:54px;background:repeating-linear-gradient(transparent 0 17px,#d9d4df 17px 18px);}
+.ps-key{font-size:8.5pt;color:#5d5866;break-inside:avoid;page-break-inside:avoid;}
+.ps-key b{color:#17151c;}
+.ps-sign{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:18px;font-size:8.5pt;color:#5d5866;break-inside:avoid;}
+.ps-sign div{border-top:1px solid #17151c;padding-top:3px;}
+.ps-foot{margin-top:12px;font-size:7.5pt;color:#9a94a3;text-align:center;}
 </style>
 </head>
 <body>
@@ -609,7 +656,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
     <i class="fas fa-layer-group"></i> Templates
   </button>
   <button class="btn btn-outline-primary" onclick="exportCSV()"><i class="fas fa-file-csv"></i> Export CSV</button>
-  <button class="btn btn-outline-secondary" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+  <button class="btn btn-outline-secondary" onclick="printSummary()"><i class="fas fa-print"></i> Print</button>
   <button id="btnSaveDrive" class="btn" style="background:#1a73e8;color:white;" onclick="saveToDrive()">
     <i class="fab fa-google-drive"></i> Save to Drive
   </button>
@@ -4093,6 +4140,85 @@ function cycleTheme(){
   applyThemePref(next);
 }
 
+
+/* ═══ PRINT SUMMARY ═════════════════════════════════════════════
+   One clean, printer-friendly page: header, details, one table per
+   section with the chosen level marked, comments, rubric key.
+   Built fresh before every print (button or Cmd/Ctrl+P).
+   With nothing scored it prints as a blank rubric to fill in by hand. */
+function buildPrintSheet(){
+  const el = document.getElementById('printSheet'); if(!el) return;
+  const m = getFormMeta();
+  const branding = config.branding || DEFAULT_CONFIG.branding;
+  const student = m.studentName || '';
+  const dateStr = m.assessDate ? new Date(m.assessDate+'T00:00:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}) : '';
+  const title = (currentAssignment && currentAssignment.name) || getAssessmentName() || 'Assessment';
+  const num = v => (v===null||v===undefined||v===''||v==='null') ? NaN : parseFloat(v);
+
+  let earned=0, possible=0, scored=0, total=0;
+  const scalesUsed = new Map();
+  let body = '';
+  config.sections.forEach(sec=>{
+    let rows='', sEarn=0, sPos=0;
+    sec.subsections.forEach(sub=>{
+      if(sub.label && sub.items.length) rows += `<tr class="ps-sub"><td colspan="4">${esc(sub.label)}</td></tr>`;
+      sub.items.forEach(item=>{
+        total++;
+        const st = state[item.id]||{};
+        const scale = getItemScale(item, sec);
+        scalesUsed.set(scale.id, scale);
+        const opts = scale.options||[];
+        const max = Math.max(...opts.map(o=>num(o.value)).filter(v=>!isNaN(v)));
+        const chosen = st.score!==null && st.score!==undefined ? opts.find(o=>String(o.value)===String(st.score)) : null;
+        const v = chosen ? num(chosen.value) : NaN;
+        if(chosen) scored++;
+        if(!isNaN(v) && isFinite(max)){ earned+=v; possible+=max; sEarn+=v; sPos+=max; }
+        const boxes = opts.map(o=>`<span class="ps-box${chosen===o?' on':''}">${esc(o.short)}</span>`).join('');
+        const level = chosen ? `<span class="ps-level">${esc(chosen.label)}</span>` : `<span class="ps-level none">—</span>`;
+        const name = item.editable && st.chordName ? `${esc(item.label)}<small>${esc(st.chordName)}</small>` : esc(item.label);
+        rows += `<tr><td class="ps-item">${name}</td><td class="ps-rate">${boxes}</td><td class="ps-lvl">${level}</td><td class="ps-cmt">${esc(st.comment||'')}</td></tr>`;
+      });
+    });
+    const secTotal = sPos ? `${+sEarn.toFixed(2)} / ${sPos}` : '';
+    body += `<table class="ps-table"><thead><tr><th colspan="3">${esc(sec.title)}</th><th class="ps-sec-total">${secTotal}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  });
+
+  const pct = possible ? Math.round(earned/possible*100) : null;
+  const scoreHTML = possible
+    ? `<div class="big">${+earned.toFixed(2)}<span class="of"> / ${possible}</span></div><div class="sub">${pct}% · ${scored} of ${total} items assessed</div>`
+    : `<div class="sub">${total} items</div>`;
+
+  const meta = [
+    ['Class', m.classSelect || (selectedStudent&&selectedStudent.cls) || ''],
+    ['Course', m.courseSelect || ''],
+    ['Teacher', m.teacherName || ''],
+    ['Date', dateStr],
+    ['Grade', m.studentGrade || ''],
+    ...(config.customFields||[]).map(f=>[f.label, (m.customFields||{})[f.id]||''])
+  ].filter(([,v])=>v);
+  const metaHTML = meta.length ? `<div class="ps-meta">${meta.map(([k,v])=>`<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>` : '';
+
+  const keyHTML = [...scalesUsed.values()].map(sc=>
+    `<div><b>${esc(sc.name||'Scale')}:</b> ${(sc.options||[]).map(o=>`<b>${esc(o.short)}</b> ${esc(o.label)}`).join(' · ')}</div>`).join('');
+
+  el.innerHTML = `
+    <div class="ps-head">
+      <div>
+        <div class="ps-kicker">${esc(branding.schoolName||'')} · ${esc(branding.appName||'Assessment')}</div>
+        <div class="ps-title">${esc(title)}</div>
+        <div class="ps-student">${student?esc(student):'Student: ______________________________'}</div>
+      </div>
+      <div class="ps-score">${scoreHTML}</div>
+    </div>
+    ${metaHTML}
+    ${body}
+    <div class="ps-box-block"><h4>Overall comments</h4>${m.comments ? `<div class="ps-cmt">${esc(m.comments).replace(/\n/g,'<br/>')}</div>` : '<div class="ps-lines"></div>'}</div>
+    <div class="ps-key">${keyHTML}</div>
+    <div class="ps-sign"><div>Teacher signature</div><div>Parent / guardian signature</div></div>`;
+}
+function printSummary(){ buildPrintSheet(); window.print(); }
+window.addEventListener('beforeprint', buildPrintSheet);
+
 function getAssessmentName(){
   return (document.getElementById('assessmentName')||{}).value?.trim() || '';
 }
@@ -6207,5 +6333,6 @@ async function runSetupExport(){
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<div id="printSheet" aria-hidden="true"></div>
 </body>
 </html>
