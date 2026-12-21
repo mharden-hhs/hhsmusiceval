@@ -564,6 +564,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 }
 #printSheet{font-family:'Lato','Helvetica Neue',Arial,sans-serif;color:#17151c;font-size:10.5pt;line-height:1.35;
   -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.ps-page+.ps-page{break-before:page;page-break-before:always;}
 .ps-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:3px solid #24435c;padding-bottom:8px;margin-bottom:10px;}
 .ps-kicker{font-size:8.5pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5d5866;}
 .ps-title{font-size:20pt;font-weight:900;color:#24435c;line-height:1.1;margin-top:2px;}
@@ -754,6 +755,9 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
   </div>
   <div class="roster-footer">
     <span id="rosterFooterText">—</span>
+    <button class="btn btn-sm btn-outline-secondary" onclick="printClass()" style="font-size:11px;padding:2px 8px;" title="Print one page per student">
+      <i class="fas fa-print"></i> Print class
+    </button>
     <button class="btn btn-sm btn-outline-secondary" onclick="refreshRoster()" style="font-size:11px;padding:2px 8px;">
       <i class="fas fa-rotate"></i> Refresh
     </button>
@@ -946,6 +950,18 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
     </div>
     <div id="importStatus" style="font-size:12px;color:var(--soft);margin-bottom:10px;display:none;background:var(--panel);border-radius:6px;padding:8px 12px;"></div>
     <button class="btn btn-sm btn-primary" onclick="importLegacyTabs()"><i class="fas fa-file-import"></i> Import Tabs</button>
+    <hr style="margin:20px 0;"/>
+    <div style="font-size:14px;font-weight:700;color:var(--head);margin-bottom:4px;"><i class="fas fa-broom" style="color:var(--goldd);margin-right:6px;"></i>Clean Up Sheet Tabs</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+      Lists tabs that no active assignment uses: leftover or duplicate tabs, and tabs of archived assignments.
+      Tick the ones to delete. System tabs (USERS, Config and tabs starting with “_”) are never listed.
+      Deleted tabs can be recovered from the sheet's version history (File → Version history).
+    </div>
+    <div id="cleanupList" style="margin-bottom:10px;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-sm btn-outline-secondary" onclick="scanCleanupTabs()"><i class="fas fa-magnifying-glass"></i> Scan tabs</button>
+      <button class="btn btn-sm btn-outline-danger" id="cleanupDeleteBtn" onclick="deleteCleanupTabs()" style="display:none;"><i class="fas fa-trash"></i> Delete selected</button>
+    </div>
   </div>
 
   <!-- TAB: SCALES -->
@@ -4200,6 +4216,84 @@ async function onCreateAssignment(){
   finally{ btn.disabled = false; }
 }
 
+
+/* ── Sheet cleanup (admin): find and delete tabs no active assignment uses ── */
+let _cleanupTabs = [];
+async function scanCleanupTabs(){
+  const box=document.getElementById('cleanupList'); const delBtn=document.getElementById('cleanupDeleteBtn');
+  const sharedId=getSharedSheetId();
+  if(!sharedId||!accessToken){ box.innerHTML='<div class="dlg-note info">Sign in to Google first.</div>'; return; }
+  box.innerHTML='<div style="font-size:13px;color:var(--soft);">Scanning…</div>'; delBtn.style.display='none';
+  try{
+    await loadAssignments();
+    const H={Authorization:'Bearer '+accessToken};
+    const base=`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}`;
+    const mr=await fetch(`${base}?fields=sheets.properties(sheetId,title)`,{headers:H}); const meta=await mr.json();
+    if(meta.error) throw new Error(meta.error.message);
+    const props=(meta.sheets||[]).map(x=>x.properties);
+    const active=new Set(assignments.filter(a=>!a.archived).map(a=>a.tab.toLowerCase()));
+    const archived=new Map(assignments.filter(a=>a.archived).map(a=>[a.tab.toLowerCase(),a]));
+    const PROTECT=new Set(['users','config']);
+    const cands=props.filter(p=>{ const t=p.title.toLowerCase(); return !PROTECT.has(t) && !p.title.startsWith('_') && !active.has(t); });
+    if(!cands.length){ _cleanupTabs=[]; box.innerHTML='<div class="dlg-note ok"><i class="fas fa-circle-check"></i><span>Nothing to clean up — every tab belongs to an active assignment or the system.</span></div>'; return; }
+    // count saved rows per tab in one request
+    const qs=cands.map(p=>'ranges='+encodeURIComponent(`'${p.title.replace(/'/g,"''")}'!A:A`)).join('&');
+    const br=await fetch(`${base}/values:batchGet?${qs}`,{headers:H}); const bd=await br.json();
+    if(bd.error) throw new Error(bd.error.message);
+    _cleanupTabs=cands.map((p,k)=>{
+      const vals=((bd.valueRanges||[])[k]||{}).values||[];
+      const rows=Math.max(0, vals.filter(r=>(r[0]||'').toString().trim()).length-1);
+      const asg=archived.get(p.title.toLowerCase());
+      return {sheetId:p.sheetId, title:p.title, rows, asg};
+    });
+    box.innerHTML=_cleanupTabs.map((t,k)=>`
+      <label class="asg-row" style="cursor:pointer;margin-bottom:6px;">
+        <input type="checkbox" class="form-check-input" data-k="${k}" style="margin:0 4px 0 0;flex-shrink:0;" ${t.rows===0&&!t.asg?'checked':''}>
+        <div class="asg-main" style="cursor:pointer;">
+          <div class="asg-name" style="font-size:14px;">${esc(t.title)}</div>
+          <div class="asg-meta">${t.rows} student row${t.rows!==1?'s':''} · ${t.asg?`tab of archived assignment “${esc(t.asg.name)}”`:'not used by any assignment'}</div>
+        </div>
+      </label>`).join('');
+    delBtn.style.display='';
+  }catch(e){ box.innerHTML=`<div class="dlg-note info" style="color:var(--badtext);">Scan failed: ${esc(e.message||e)}</div>`; }
+}
+function deleteCleanupTabs(){
+  const picks=[...document.querySelectorAll('#cleanupList input[type=checkbox]:checked')].map(c=>_cleanupTabs[+c.dataset.k]).filter(Boolean);
+  if(!picks.length){ toast('Tick at least one tab','fas fa-circle-info','#f39c12'); return; }
+  const rows=picks.reduce((n,t)=>n+t.rows,0);
+  showConfirm({
+    title:`Delete ${picks.length} tab${picks.length!==1?'s':''}?`,
+    body:`<ul style="margin:0 0 10px;padding-left:20px;">${picks.map(t=>`<li>${esc(t.title)} <span style="color:var(--soft);">(${t.rows} row${t.rows!==1?'s':''})</span></li>`).join('')}</ul>
+          ${rows?`<p><strong>${rows} saved student row${rows!==1?'s':''}</strong> will be deleted with them.</p>`:''}
+          ${picks.some(t=>t.asg)?'<p>Archived assignments whose tab is deleted are removed from the assignment list too.</p>':''}
+          <p style="margin:0;font-size:13px;color:var(--soft);">You can restore them from File → Version history in Google Sheets.</p>`,
+    okLabel:'Delete tabs', okClass:'btn-danger', icon:'fas fa-trash',
+    async onOk(){
+      try{
+        const sharedId=getSharedSheetId();
+        const H={Authorization:'Bearer '+accessToken,'Content-Type':'application/json'};
+        const base=`https://sheets.googleapis.com/v4/spreadsheets/${sharedId}`;
+        const requests=picks.map(t=>({deleteSheet:{sheetId:t.sheetId}}));
+        // remove registry rows of archived assignments being deleted (bottom-up)
+        const gone=picks.filter(t=>t.asg).map(t=>t.asg.id);
+        if(gone.length){
+          const mr=await fetch(`${base}?fields=sheets.properties(sheetId,title)`,{headers:H}); const meta=await mr.json();
+          const reg=(meta.sheets||[]).map(x=>x.properties).find(p=>p.title===ASSIGN_TAB);
+          const rr=await fetch(`${base}/values/${encodeURIComponent(ASSIGN_TAB+'!A:A')}`,{headers:H}); const rd=await rr.json();
+          const idxs=(rd.values||[]).map((r,i)=>gone.includes(r[0])?i:-1).filter(i=>i>0).sort((a,b)=>b-a);
+          if(reg) idxs.forEach(i=>requests.push({deleteDimension:{range:{sheetId:reg.sheetId,dimension:'ROWS',startIndex:i,endIndex:i+1}}}));
+        }
+        const r=await fetch(`${base}:batchUpdate`,{method:'POST',headers:H,body:JSON.stringify({requests})});
+        const d=await r.json(); if(d.error) throw new Error(d.error.message);
+        assignments=assignments.filter(a=>!gone.includes(a.id));
+        if(typeof knownAssessmentNames!=='undefined'){ const del=new Set(picks.map(t=>t.title)); knownAssessmentNames=knownAssessmentNames.filter(t=>!del.has(t)); }
+        toast(`Deleted ${picks.length} tab${picks.length!==1?'s':''}`,'fas fa-broom','#27ae60');
+        scanCleanupTabs();
+      }catch(e){ toast('Could not delete: '+(e.message||e),'fas fa-triangle-exclamation','#e74c3c'); }
+    }
+  });
+}
+
 /* ── One-time import of existing tabs into the registry (admin) ── */
 async function importLegacyTabs(){
   const box = document.getElementById('importStatus');
@@ -4262,19 +4356,18 @@ function cycleTheme(){
 
 
 /* ═══ PRINT SUMMARY ═════════════════════════════════════════════
-   One clean, printer-friendly page: header, details, one table per
-   section with the chosen level marked, comments, rubric key.
-   Built fresh before every print (button or Cmd/Ctrl+P).
-   With nothing scored it prints as a blank rubric to fill in by hand. */
-function buildPrintSheet(){
-  const el = document.getElementById('printSheet'); if(!el) return;
-  const m = getFormMeta();
-  const branding = config.branding || DEFAULT_CONFIG.branding;
-  const student = m.studentName || '';
-  const dateStr = m.assessDate ? new Date(m.assessDate+'T00:00:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}) : '';
-  const title = (currentAssignment && currentAssignment.name) || getAssessmentName() || 'Assessment';
-  const num = v => (v===null||v===undefined||v===''||v==='null') ? NaN : parseFloat(v);
+   One clean, printer-friendly page per student: header, details, one
+   table per section with the chosen level marked, comments, rubric key.
+   printSummary() prints the open form; printClass() prints every student
+   in the roster's class for its assignment, one page each, from the sheet.
+   With nothing scored a page prints as a blank rubric to fill in by hand. */
+let _printOverride = false;
 
+/* d = { title, student, meta:[[label,value]], st:{itemId:{score,comment,chordName}}, comments }
+   Uses config.sections / scales as they are when called. */
+function printPageHTML(d){
+  const branding = config.branding || DEFAULT_CONFIG.branding;
+  const num = v => (v===null||v===undefined||v===''||v==='null') ? NaN : parseFloat(v);
   let earned=0, possible=0, scored=0, total=0;
   const scalesUsed = new Map();
   let body = '';
@@ -4284,7 +4377,7 @@ function buildPrintSheet(){
       if(sub.label && sub.items.length) rows += `<tr class="ps-sub"><td colspan="4">${esc(sub.label)}</td></tr>`;
       sub.items.forEach(item=>{
         total++;
-        const st = state[item.id]||{};
+        const st = d.st[item.id]||{};
         const scale = getItemScale(item, sec);
         scalesUsed.set(scale.id, scale);
         const opts = scale.options||[];
@@ -4302,42 +4395,134 @@ function buildPrintSheet(){
     const secTotal = sPos ? `${+sEarn.toFixed(2)} / ${sPos}` : '';
     body += `<table class="ps-table"><thead><tr><th colspan="3">${esc(sec.title)}</th><th class="ps-sec-total">${secTotal}</th></tr></thead><tbody>${rows}</tbody></table>`;
   });
-
   const pct = possible ? Math.round(earned/possible*100) : null;
   const scoreHTML = possible
     ? `<div class="big">${+earned.toFixed(2)}<span class="of"> / ${possible}</span></div><div class="sub">${pct}% · ${scored} of ${total} items assessed</div>`
     : `<div class="sub">${total} items</div>`;
-
-  const meta = [
-    ['Class', m.classSelect || (selectedStudent&&selectedStudent.cls) || ''],
-    ['Course', m.courseSelect || ''],
-    ['Teacher', m.teacherName || ''],
-    ['Date', dateStr],
-    ['Grade', m.studentGrade || ''],
-    ...(config.customFields||[]).map(f=>[f.label, (m.customFields||{})[f.id]||''])
-  ].filter(([,v])=>v);
+  const meta = (d.meta||[]).filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='');
   const metaHTML = meta.length ? `<div class="ps-meta">${meta.map(([k,v])=>`<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>` : '';
-
   const keyHTML = [...scalesUsed.values()].map(sc=>
     `<div><b>${esc(sc.name||'Scale')}:</b> ${(sc.options||[]).map(o=>`<b>${esc(o.short)}</b> ${esc(o.label)}`).join(' · ')}</div>`).join('');
-
-  el.innerHTML = `
+  return `<div class="ps-page">
     <div class="ps-head">
       <div>
         <div class="ps-kicker">${esc(branding.schoolName||'')} · ${esc(branding.appName||'Assessment')}</div>
-        <div class="ps-title">${esc(title)}</div>
-        <div class="ps-student">${student?esc(student):'Student: ______________________________'}</div>
+        <div class="ps-title">${esc(d.title||'Assessment')}</div>
+        <div class="ps-student">${d.student?esc(d.student):'Student: ______________________________'}</div>
       </div>
       <div class="ps-score">${scoreHTML}</div>
     </div>
     ${metaHTML}
     ${body}
-    <div class="ps-box-block"><h4>Overall comments</h4>${m.comments ? `<div class="ps-cmt">${esc(m.comments).replace(/\n/g,'<br/>')}</div>` : '<div class="ps-lines"></div>'}</div>
+    <div class="ps-box-block"><h4>Overall comments</h4>${d.comments ? `<div class="ps-cmt">${esc(d.comments).replace(/\n/g,'<br/>')}</div>` : '<div class="ps-lines"></div>'}</div>
     <div class="ps-key">${keyHTML}</div>
-    <div class="ps-sign"><div>Teacher signature</div><div>Parent / guardian signature</div></div>`;
+    <div class="ps-sign"><div>Teacher signature</div><div>Parent / guardian signature</div></div>
+  </div>`;
 }
-function printSummary(){ buildPrintSheet(); window.print(); }
+const _fmtDate = v => { if(!v) return ''; const t=new Date(String(v).length===10?v+'T00:00:00':v); return isNaN(t)?String(v):t.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); };
+
+function buildPrintSheet(){
+  if(_printOverride) return;
+  const el = document.getElementById('printSheet'); if(!el) return;
+  const m = getFormMeta();
+  el.innerHTML = printPageHTML({
+    title: (currentAssignment && currentAssignment.name) || getAssessmentName() || 'Assessment',
+    student: m.studentName || '',
+    meta: [
+      ['Class', m.classSelect || (selectedStudent&&selectedStudent.cls) || ''],
+      ['Course', m.courseSelect || ''],
+      ['Teacher', m.teacherName || ''],
+      ['Date', _fmtDate(m.assessDate)],
+      ['Grade', m.studentGrade || ''],
+      ...(config.customFields||[]).map(f=>[f.label, (m.customFields||{})[f.id]||''])
+    ],
+    st: state,
+    comments: m.comments
+  });
+}
+function printSummary(){ _printOverride=false; buildPrintSheet(); window.print(); }
 window.addEventListener('beforeprint', buildPrintSheet);
+window.addEventListener('afterprint', ()=>{ _printOverride=false; });
+
+/* Run fn with the form definition swapped to an assignment's frozen copy, without saving */
+function _withSnapshot(snap, fn){
+  if(!snap || !snap.sections) return fn();
+  const keep = { sections:config.sections, scales:config.scales, defaultScaleId:config.defaultScaleId, customFields:config.customFields };
+  try{
+    config.sections=snap.sections; if(snap.scales) config.scales=snap.scales;
+    if(snap.defaultScaleId) config.defaultScaleId=snap.defaultScaleId; config.customFields=snap.customFields||[];
+    return fn();
+  } finally { Object.assign(config, keep); }
+}
+/* Turn one saved sheet row into print data (header-driven, like loadStudentRow) */
+function _rowToPrintData(row, hdr, asg, student){
+  const col = n => hdr.findIndex(h => (h||'').toLowerCase().trim() === (n||'').toLowerCase().trim());
+  const val = n => { const k=col(n); return k>=0 ? (row[k]??'') : ''; };
+  const st = {};
+  config.sections.forEach(sec=>sec.subsections.forEach(sub=>sub.items.forEach(item=>{
+    const raw = String(val(item.label)||'').trim(); let score=null;
+    if(raw){
+      const mm = raw.match(/\(([^)]+)\)$/);
+      if(mm) score = mm[1]==='N/A' ? 'null' : mm[1];
+      else { const n=parseFloat(raw); score = isNaN(n) ? null : String(n); }
+    }
+    st[item.id] = {score, comment:'', chordName:''};
+  })));
+  const name = val('Student') || (student ? student.name.split(',').reverse().join(' ').trim() : '');
+  return {
+    title: asg ? asg.name : stripTabSuffixes(rosterAssessment),
+    student: name,
+    meta: [
+      ['Class', val('Class') || (student&&student.cls) || rosterClass],
+      ['Teacher', val('Teacher') || (asg&&asg.teacher) || ''],
+      ['Date', _fmtDate(val('Date'))],
+      ['Grade', val('Grade') || (student&&student.grade) || ''],
+      ...(config.customFields||[]).map(f=>[f.label, val(f.label)])
+    ],
+    st, comments: val('Overall Comments')
+  };
+}
+async function printClass(){
+  if(!rosterClass || !rosterAssessment){ toast('Choose a class and an assignment in the roster first','fas fa-users','#f39c12'); return; }
+  const asg = assignments.find(a=>a.tab===rosterAssessment);
+  toast('Preparing class printout…','fas fa-print','#24435c');
+  try{ await loadRosterData(); }catch(e){}
+  const students = STUDENT_DB.filter(s=>s.cls===rosterClass)
+    .sort((a,b)=>a.name.localeCompare(b.name));
+  const withRow = students.filter(s=>rosterData[s.email.toLowerCase()]);
+  const without = students.filter(s=>!rosterData[s.email.toLowerCase()]);
+  const go = includeBlank => {
+    const list = includeBlank ? students : withRow;
+    if(!list.length){ toast('Nothing to print for this class','fas fa-circle-info','#f39c12'); return; }
+    const html = _withSnapshot(asg && asg.snapshot, ()=> list.map(s=>{
+      const row = rosterData[s.email.toLowerCase()];
+      if(row) return printPageHTML(_rowToPrintData(row, rosterHeader||[], asg, s));
+      return printPageHTML({ title: asg?asg.name:stripTabSuffixes(rosterAssessment), student: s.name.split(',').reverse().join(' ').trim(),
+        meta:[['Class',s.cls],['Teacher',asg?asg.teacher:''],['Grade',s.grade]], st:{}, comments:'' });
+    }).join(''));
+    document.getElementById('printSheet').innerHTML = html;
+    _printOverride = true;
+    window.print();
+  };
+  if(!without.length) return go(false);
+  showConfirm({
+    title:'Print class',
+    body:`<p><strong>${withRow.length}</strong> of ${students.length} students in <strong>${esc(rosterClass)}</strong> have saved scores for <strong>${esc(asg?asg.name:rosterAssessment)}</strong>.</p>
+          <p style="margin:0;">Print only those, or add blank rubrics for the ${without.length} not started?</p>`,
+    okLabel:`Include ${without.length} blank`, okClass:'btn-outline-secondary', icon:'fas fa-print',
+    onOk(){ go(true); }
+  });
+  // Second action: print scored only
+  const foot = document.querySelector('#confirmModal .modal-footer');
+  const cancel = document.getElementById('confirmModalCancel');
+  if(foot && withRow.length){
+    const b = document.createElement('button');
+    b.type='button'; b.className='btn btn-primary'; b.id='confirmExtraBtn'; b.textContent=`Print ${withRow.length} scored`;
+    b.onclick=()=>{ bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmModal')).hide(); setTimeout(()=>go(false),300); };
+    foot.appendChild(b);
+    document.getElementById('confirmModal').addEventListener('hidden.bs.modal',()=>{ document.getElementById('confirmExtraBtn')?.remove(); },{once:true});
+  }
+}
 
 function getAssessmentName(){
   return (document.getElementById('assessmentName')||{}).value?.trim() || '';
